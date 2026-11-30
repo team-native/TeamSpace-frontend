@@ -854,3 +854,9 @@ html[data-theme] .t-rule-head[aria-expanded=true]{padding-bottom:12px}
 @keyframes t-splash-in{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes t-splash-bar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){.t-splash-mark,.t-splash-bar i{animation:none}.t-splash,.t-splash.out .t-splash-mark{transition:none}}
+/* 카드 안 목록(결재함 · 공지 · 알림) 호버: 둥근 칸으로, 위아래 구분선은 숨기고 배지는 흰 바탕으로 */
+html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link{position:relative;margin:0 -12px;padding-left:12px;padding-right:12px;border-bottom:0;border-radius:12px;transition:background-color .15s}
+html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link+.wd-li.link::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--wd-line,var(--t-line));transition:opacity .15s}
+html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover::before,html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover+.wd-li.link::before{opacity:0}
+html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover .wd-badge{background:var(--t-card)}
+html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:focus-visible{outline:2px solid var(--t-blue);outline-offset:-2px}
