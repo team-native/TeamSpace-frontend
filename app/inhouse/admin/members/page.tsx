@@ -178,7 +178,12 @@ export default function AdminMembers() {
       toast.show(`${m.name}님을 삭제했어요`);
       setRemoving(null);
     } catch (e) {
-      toast.show(notYet(e, "멤버 삭제"));
+      // 가입 전 구성원(member-XX) 삭제는 서버가 받아 줘야 한다. 못 받으면 404 · 422 로 온다
+      toast.show(
+        !m.account && e instanceof ApiError && [404, 405, 422].includes(e.status)
+          ? "서버에서 아직 가입 전 구성원을 지울 수 없어요"
+          : notYet(e, "멤버 삭제"),
+      );
     } finally {
       setBusy("");
     }
@@ -316,7 +321,7 @@ export default function AdminMembers() {
                     )}
                   </td>
                   <td className="num">
-                    {joined && !isMe(m) && (
+                    {!isMe(m) && (
                       <button type="button" className="wd-btn ghost sm" disabled={busy === m.id} onClick={() => setRemoving(m)}>
                         삭제
                       </button>
@@ -446,7 +451,7 @@ export default function AdminMembers() {
         <Modal
           eyebrow="MEMBER"
           title={`${removing.name}님을 삭제할까요?`}
-          sub={removing.email}
+          sub={removing.email || [removing.dept, removing.memberId].filter(Boolean).join(" · ")}
           onClose={() => busy !== removing.id && setRemoving(null)}
           footer={
             <>
@@ -460,7 +465,7 @@ export default function AdminMembers() {
           }
         >
           <p className="wd-t11" style={{ margin: 0, lineHeight: 1.7 }}>
-            삭제하면 더 이상 로그인할 수 없어요.
+            {removing.account ? "삭제하면 더 이상 로그인할 수 없어요." : "가입 전 구성원이에요. 삭제하면 조직도와 팀원 소개에서 빠져요."}
           </p>
         </Modal>
       )}
