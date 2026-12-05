@@ -22,16 +22,16 @@ export default function NativeHistory({ bare = false }: { bare?: boolean }) {
             </div>
           </div>
         )}
-        <ol className={bare ? "wd-card" : undefined} style={{ margin: 0, ...(bare ? { padding: 32 } : {}), padding: 0, listStyle: "none", display: "grid", gap: 28 }}>
+        <ol className={bare ? "wd-card nh-list" : "nh-list"}>
           {months.map((m) => (
-            <li key={m.month} style={{ display: "grid", gridTemplateColumns: "minmax(72px, 96px) 1fr", gap: 16 }}>
-              <b style={{ fontSize: 15, fontWeight: 700, color: "var(--t-ink)", letterSpacing: "-.02em" }}>{m.month}</b>
-              <ul style={{ margin: 0, padding: "0 0 0 18px", listStyle: "none", display: "grid", gap: 12, borderLeft: "2px solid var(--t-line)" }}>
+            <li key={m.month} className="nh-month">
+              <b className="nh-month-label">{m.month.replace("-", ".")}</b>
+              <ul className="nh-items">
                 {m.items.map((e) => (
-                  <li key={e.date + e.text} style={{ position: "relative", minWidth: 0 }}>
-                    <span aria-hidden style={{ position: "absolute", left: -24, top: 6, width: 10, height: 10, borderRadius: 99, background: "var(--t-cobalt)" }} />
-                    <span className="wd-t9 wd-faint" style={{ display: "block", fontWeight: 600 }}>{e.date}</span>
-                    <span className="wd-t11" style={{ display: "block", marginTop: 2, lineHeight: 1.6, color: "var(--t-text)" }}>{e.text}</span>
+                  <li key={e.date + e.text} className="nh-item">
+                    <span aria-hidden className="nh-dot" />
+                    <span className="nh-date">{e.date}</span>
+                    <p className="nh-text">{e.text}</p>
                   </li>
                 ))}
               </ul>
