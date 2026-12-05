@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CalendarDays } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MyShell, { MyTitle } from "@/components/inhouse/MyShell";
 import { useToast } from "@/components/inhouse/ui";
@@ -75,13 +76,21 @@ export default function CalendarPage() {
     const lead = new Date(ym.y, ym.m, 1).getDay();
     const days = new Date(ym.y, ym.m + 1, 0).getDate();
     const prevDays = new Date(ym.y, ym.m, 0).getDate();
+    // 마지막 주를 다음 달 날짜로 채워야 달력 오른쪽 아래가 비어 보이지 않는다
+    const trail = (7 - ((lead + days) % 7)) % 7;
     return {
       lead: Array.from({ length: lead }, (_, i) => prevDays - lead + 1 + i),
       days: Array.from({ length: days }, (_, i) => i + 1),
+      trail: Array.from({ length: trail }, (_, i) => i + 1),
+      lead0: lead,
     };
   }, [ym]);
 
   const isThisMonth = ym.y === now.getFullYear() && ym.m === now.getMonth();
+  const dayClass = (d: number) => {
+    const col = (cells.lead0 + d - 1) % 7;
+    return [isThisMonth && d === now.getDate() ? "today" : "", col === 0 ? "sun" : col === 6 ? "sat" : ""].filter(Boolean).join(" ");
+  };
   const shift = (d: number) => setYm(({ y, m }) => ({ y: m + d < 0 ? y - 1 : m + d > 11 ? y + 1 : y, m: (m + d + 12) % 12 }));
 
   const respond = async (answer: RsvpAnswer) => {
@@ -135,11 +144,14 @@ export default function CalendarPage() {
             <button type="button" className="wd-btn line sm" onClick={() => shift(-1)} aria-label="이전 달">
               ‹
             </button>
-            {!isThisMonth && (
-              <button type="button" className="wd-btn line sm" onClick={() => setYm({ y: now.getFullYear(), m: now.getMonth() })}>
-                오늘
-              </button>
-            )}
+            <button
+              type="button"
+              className="wd-btn line sm"
+              disabled={isThisMonth}
+              onClick={() => setYm({ y: now.getFullYear(), m: now.getMonth() })}
+            >
+              오늘
+            </button>
             <button type="button" className="wd-btn line sm" onClick={() => shift(1)} aria-label="다음 달">
               ›
             </button>
@@ -165,17 +177,17 @@ export default function CalendarPage() {
         </div>
       )}
       <div className="pf-cal-layout">
-        <div className="wd-cal" style={{ borderRadius: 14, overflow: "hidden" }} aria-busy={!events && !error}>
-          {WEEK.map((h) => (
-            <div key={h} className="head">{h}</div>
+        <div className="wd-cal t-cal" aria-busy={!events && !error}>
+          {WEEK.map((h, i) => (
+            <div key={h} className={`head${i === 0 ? " sun" : i === 6 ? " sat" : ""}`}>{h}</div>
           ))}
           {cells.lead.map((d) => (
-            <div key={`p${d}`} className="dim" style={{ minHeight: 82 }}>
+            <div key={`p${d}`} className="dim">
               <span>{d}</span>
             </div>
           ))}
           {cells.days.map((d) => (
-            <div key={d} className={isThisMonth && d === now.getDate() ? "today" : ""} style={{ minHeight: 82 }}>
+            <div key={d} className={dayClass(d)}>
               <span>{d}</span>
               {events
                 ?.filter((e) => e.day === d)
@@ -192,13 +204,20 @@ export default function CalendarPage() {
                 ))}
             </div>
           ))}
+          {cells.trail.map((d) => (
+            <div key={`n${d}`} className="dim">
+              <span>{d}</span>
+            </div>
+          ))}
         </div>
-        <section className="wd-card" style={{ borderColor: "var(--t-blue-line)" }}>
+        <section className="wd-card t-cal-panel">
           {!events && !error && <p className="wd-t10 wd-faint" aria-busy="true">일정을 불러오는 중이에요…</p>}
           {events && !selected && (
-            <p className="wd-t10 wd-faint" style={{ margin: 0 }}>
-              {events.length === 0 ? `${ym.m + 1}월에는 ${scope === "전체" ? "" : `${scope} `}일정이 없어요.` : "달력에서 일정을 골라 주세요."}
-            </p>
+            <div className="t-cal-empty">
+              <CalendarDays size={28} strokeWidth={1.6} aria-hidden />
+              <b>{events.length === 0 ? `${ym.m + 1}월에는 ${scope === "전체" ? "" : `${scope} `}일정이 없어요` : "일정을 골라 주세요"}</b>
+              <span>{events.length === 0 ? "새 일정이 등록되면 여기에서 바로 볼 수 있어요." : "달력에서 일정을 누르면 상세와 참석 응답이 열려요."}</span>
+            </div>
           )}
           {selected && (
             <>
