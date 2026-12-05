@@ -179,11 +179,6 @@ export default function InhouseHome() {
         </section>
       </div>
 
-      <footer className="pf-footer">
-        <b>Native inhouse</b>
-        <span>팀의 운영이 투명하고 단순해지도록.</span>
-        <small>Native 내부 전용</small>
-      </footer>
     </PortalShell>
   );
 }

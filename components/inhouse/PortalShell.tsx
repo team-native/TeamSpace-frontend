@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { InhouseData } from "@/lib/inhouse";
 import { useMe } from "@/lib/session";
 import PortalHeader from "./PortalHeader";
+import PortalFooter from "./PortalFooter";
 
 type Props = {
   // 화면이 직접 데이터를 기다릴 때만 넘긴다. null 이면 불러오는 중 화면, 생략하면 바로 내용
@@ -113,7 +114,10 @@ export default function PortalShell({ data, error, active, children }: Props) {
           </div>
         </section>
       ) : (
-        children
+        <>
+          {children}
+          <PortalFooter />
+        </>
       )}
     </main>
   );

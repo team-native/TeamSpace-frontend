@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import PortalHeader from "@/components/inhouse/PortalHeader";
+import PortalFooter from "@/components/inhouse/PortalFooter";
 import { poolColor, won, type InhouseData, type Receipt } from "@/lib/inhouse";
 import ReceiptDetailModal from "@/components/inhouse/ReceiptDetailModal";
 import { RECEIPT_TONE, useFinanceSummary } from "@/lib/finance";
@@ -286,17 +286,8 @@ export default function FinancePage() {
           />
         )}
 
-        <footer className="ih-footer">
-          <div className="ih-wordmark">
-            <span>
-              <Image src="/native-logo.png" alt="" fill style={{ objectFit: "cover" }} sizes="30px" unoptimized />
-            </span>
-            <b>Native</b>
-          </div>
-          <p>플랫폼에 맞는 자연스러운 경험을 설계하고 구현합니다.</p>
-          <small>Native 내부 전용</small>
-        </footer>
       </div>
+      <PortalFooter />
     </main>
   );
 }
