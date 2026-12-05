@@ -9,6 +9,7 @@ import { fetchDocs, type DocItem } from "@/lib/docs";
 import { whenText } from "@/lib/events";
 import { fetchFinanceSummary, type FinanceSummary } from "@/lib/finance";
 import { useMe } from "@/lib/session";
+import { fetchNotices, type Notice } from "@/lib/notices";
 
 type Shortcut = { title: string; desc: string; badge: string; href: string; icon: keyof typeof ICONS };
 
@@ -153,6 +154,8 @@ export default function InhouseHome() {
           </div>
           <TodayList dash={dash} items={todo} error={dashError} onRetry={load} />
         </section>
+
+        <HomeNotices />
 
         <section className="hd-split hd-go">
           <div className="hd-split-head hd-rise">
@@ -520,5 +523,46 @@ function TodayList({ dash, items, error, onRetry }: { dash: Dashboard | null; it
         </Link>
       ))}
     </div>
+  );
+}
+
+// 홈 공지: 고정 · 필독을 먼저, 최근 5개
+function HomeNotices() {
+  const [list, setList] = useState<Notice[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    fetchNotices("전체")
+      .then(({ items }) => setList([...items].sort((a, b) => Number(b.pinned || b.mustRead) - Number(a.pinned || a.mustRead)).slice(0, 5)))
+      .catch(() => setFailed(true));
+  }, []);
+
+  return (
+    <section className="hd-split hd-rise" id="notices">
+      <div className="hd-split-head">
+        <h2>공지사항</h2>
+        <p>
+          {failed ? "공지를 불러오지 못했어요." : list === null ? "불러오는 중이에요…" : list.length ? "운영진이 올린 최근 소식이에요." : "아직 공지가 없어요."}{" "}
+          <Link href="/inhouse/community/notices" style={{ color: "var(--t-cobalt)", fontWeight: 600 }}>
+            전체 보기 →
+          </Link>
+        </p>
+      </div>
+      {list && list.length > 0 && (
+        <div className="hd-todos">
+          {list.map((n) => (
+            <Link href={`/inhouse/community/notices/${encodeURIComponent(n.id)}`} key={n.id}>
+              <div>
+                <b>{n.title}</b>
+                <small>
+                  <i className={`hd-dot ${n.mustRead ? "orange" : n.pinned ? "blue" : "green"}`} />
+                  {[n.mustRead ? "필독" : n.pinned ? "고정" : n.kind, n.date, n.author].filter(Boolean).join(" · ")}
+                </small>
+              </div>
+              <em>읽기 →</em>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

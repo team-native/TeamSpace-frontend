@@ -15,8 +15,10 @@ export const MENU: [string, string][] = [
   ["재무", "/inhouse/finance"],
   ["결재", "/inhouse/requests"],
   ["문서함", "/inhouse/documents"],
+  ["프로젝트", "/inhouse/projects"],
   ["팀원 소개", "/inhouse/team"],
   ["커뮤니티", "/inhouse/community"],
+  ["연혁", "/inhouse/history"],
 ];
 
 export const PROFILE_MENU: [string, string, string][] = [

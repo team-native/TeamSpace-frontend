@@ -116,7 +116,7 @@ export async function addApprovalComment(id: string, text: string): Promise<Appr
 }
 
 export type ApprovalInput = {
-  kind: "비용 승인" | "인력 지원";
+  kind: "비용 승인" | "인력 지원" | "프로젝트 승인";
   type: string;
   title: string;
   amount: number;

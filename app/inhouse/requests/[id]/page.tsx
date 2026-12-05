@@ -9,7 +9,8 @@ import WdPage from "@/components/inhouse/WdPage";
 import { Av, Confirm, Modal, useToast } from "@/components/inhouse/ui";
 import { ApiError } from "@/lib/api";
 import { APPROVAL_TONE, addApprovalComment, approve, cancelApproval, fetchApproval, reject, type Approval } from "@/lib/approvals";
-import { useMe } from "@/lib/session";
+import { isAdminRole, useMe } from "@/lib/session";
+import { PROJECT_APPROVAL, projectExists, registerProject } from "@/lib/projects";
 
 const REJECT_REASONS = ["금액 조정이 필요해요", "증빙이 부족해요", "예산 범위를 넘어요", "직접 입력"];
 const errMsg = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
@@ -68,6 +69,12 @@ export default function ApprovalDetailPage() {
   const canCancel = isAuthor && ["작성 중", "결재 대기", "검토 중"].includes(approval.status);
   const canEdit = isAuthor && ["작성 중", "반려"].includes(approval.status);
   const next = approval.line.find((l) => l.state === "wait");
+
+  const publishProject = async () => {
+    if (await projectExists(approval.title)) return;
+    const [description] = approval.reason.split("\n\n함께할 사람:");
+    await registerProject({ name: approval.title, description: description.trim(), pm: approval.author, period: approval.period, track: approval.type });
+  };
 
   const run = async (fn: () => Promise<unknown>, done: string) => {
     setBusy(true);
@@ -160,6 +167,17 @@ export default function ApprovalDetailPage() {
           </div>
 
           <aside className="wd-stack">
+            {approval.kind === PROJECT_APPROVAL && approval.status === "승인" && isAdminRole(me) && (
+              <section className="wd-card">
+                <h3 style={{ fontSize: 12 }}>프로젝트 등록</h3>
+                <p className="wd-t9 wd-faint" style={{ margin: "6px 0 14px" }}>
+                  승인된 프로젝트예요. 목록에 안 보이면 여기서 올려 주세요. 이미 있으면 다시 올리지 않아요.
+                </p>
+                <button type="button" className="wd-btn full" disabled={busy} onClick={() => void run(publishProject, "프로젝트 목록에 올렸어요.")}>
+                  프로젝트 목록에 올리기
+                </button>
+              </section>
+            )}
             {myStep ? (
               <section className="wd-card" style={myTurn ? { borderColor: "var(--t-cobalt)", boxShadow: "0 0 0 4px #3182f614" } : undefined}>
                 <div className="wd-card-head">
@@ -188,7 +206,16 @@ export default function ApprovalDetailPage() {
                             if (opinion.trim()) await postComment(opinion.trim());
                             await approve(approval.id);
                             setOpinion("");
-                          }, next ? "승인했어요. 다음 결재자에게 알림이 갔어요." : "최종 승인했어요.")
+                            // 프로젝트 승인의 마지막 승인이면 전체 프로젝트에 바로 올린다
+                            if (!next && approval.kind === PROJECT_APPROVAL) {
+                              try {
+                                await publishProject();
+                              } catch {
+                                await load();
+                                throw new Error("최종 승인은 됐어요. 프로젝트 등록은 Admin이 이 화면에서 '프로젝트 목록에 올리기'로 해 주세요.");
+                              }
+                            }
+                          }, next ? "승인했어요. 다음 결재자에게 알림이 갔어요." : approval.kind === PROJECT_APPROVAL ? "최종 승인했어요. 프로젝트 목록에 올렸어요." : "최종 승인했어요.")
                         }
                       >
                         {busy ? "처리 중…" : "승인하기"}
