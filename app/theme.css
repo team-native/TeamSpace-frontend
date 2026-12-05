@@ -854,3 +854,21 @@ html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link+.wd-li.link::before{con
 html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover::before,html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover+.wd-li.link::before{opacity:0}
 html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover .wd-badge{background:var(--t-card)}
 html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:focus-visible{outline:2px solid var(--t-blue);outline-offset:-2px}
+
+/* ==== 공통 푸터 ==== */
+.site-footer{border-top:1px solid var(--t-line);background:var(--t-soft);color:var(--t-faint);font-size:13px;position:relative;z-index:1}
+.site-footer-in{display:grid;grid-template-columns:minmax(220px,1.2fr) 2fr;gap:48px;width:min(1120px,calc(100% - 32px));margin:0 auto;padding:56px 0 40px}
+.site-footer-brand>b{display:block;font-size:18px;font-weight:700;letter-spacing:-.03em;color:var(--t-ink)}
+.site-footer-brand>p{margin:10px 0 18px;max-width:300px;line-height:1.7}
+.site-footer-out{display:flex;flex-direction:column;gap:8px}
+.site-footer a{color:var(--t-muted);text-decoration:none;transition:color .15s}
+.site-footer a:hover,.site-footer a:focus-visible{color:var(--t-ink)}
+.site-footer-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.site-footer-cols h2{margin:0 0 14px;font-size:12px;font-weight:700;color:var(--t-ink)}
+.site-footer-cols ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.site-footer-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;width:min(1120px,calc(100% - 32px));margin:0 auto;padding:18px 0 28px;border-top:1px solid var(--t-line);font-size:12px}
+@media (width<=760px){.site-footer-in{grid-template-columns:1fr;gap:32px;padding:40px 0 28px}.site-footer-cols{grid-template-columns:repeat(2,1fr)}}
+.pf-shell:has(.np-team-page.lab) .site-footer{background:#0c0d0f;border-top-color:#1f2126;color:#8b95a1}
+.pf-shell:has(.np-team-page.lab) .site-footer :is(.site-footer-brand>b,h2){color:#f2f4f6}
+.pf-shell:has(.np-team-page.lab) .site-footer a{color:#b0b8c1}
+.pf-shell:has(.np-team-page.lab) .site-footer-bottom{border-top-color:#1f2126}
