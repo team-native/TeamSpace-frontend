@@ -872,3 +872,19 @@ html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:focus-visible{outline:2
 .pf-shell:has(.np-team-page.lab) .site-footer :is(.site-footer-brand>b,h2){color:#f2f4f6}
 .pf-shell:has(.np-team-page.lab) .site-footer a{color:#b0b8c1}
 .pf-shell:has(.np-team-page.lab) .site-footer-bottom{border-top-color:#1f2126}
+
+/* ==== 커뮤니티 메뉴: 홈 '자주 찾는 곳' 카드를 한 줄로 낮춘 모양 ==== */
+.pf-community-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:30px}
+.pf-community-cards>a{display:flex;align-items:center;gap:14px;min-width:0;padding:18px;background:var(--t-card);border-radius:20px;color:var(--t-ink);text-decoration:none;box-shadow:inset 0 0 0 1.5px transparent;transition:translate .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.pf-community-cards>a>span:last-child{display:flex;flex-direction:column;min-width:0}
+.pf-community-cards .hd-tile-ico{margin:0;flex:none}
+.pf-community-cards b{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.pf-community-cards small{margin-top:2px;font-size:12px;color:var(--t-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-community-cards>a:hover{translate:0 -3px;box-shadow:0 14px 30px #1b243012}
+html[data-theme=dark] .pf-community-cards>a:hover{box-shadow:none;background:#1d1f24}
+.pf-community-cards>a:hover .hd-tile-ico{rotate:-8deg}
+.pf-community-cards>a.on{box-shadow:inset 0 0 0 1.5px var(--t-ink)}
+.pf-community-cards>a.on .hd-tile-ico{background:var(--t-ink);color:var(--t-bg)}
+.pf-community-cards>a:focus-visible{outline:2px solid var(--t-cobalt);outline-offset:2px}
+@media (max-width:900px){.pf-community-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.pf-community-cards{gap:8px}.pf-community-cards>a{padding:12px;gap:10px;border-radius:16px}.pf-community-cards .hd-tile-ico{width:36px;height:36px;border-radius:12px}.pf-community-cards small{display:none}}
