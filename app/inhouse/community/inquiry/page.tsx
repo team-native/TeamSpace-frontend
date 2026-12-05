@@ -9,6 +9,8 @@ import {
   INQUIRY_STEPS,
   INQUIRY_TONE,
   INQUIRY_TYPES,
+  REVIEW_DEPT,
+  REVIEW_TYPE,
   addInquiryReply,
   createInquiry,
   fetchInquiries,
@@ -17,7 +19,7 @@ import {
 } from "@/lib/inquiries";
 import { useMe } from "@/lib/session";
 
-const TARGETS = ["NativeOps", "PMO", "FA", "Leader", "잘 모르겠어요"];
+const TARGETS = ["NativeOps", "PMO", "FA", "Leader", "Founder", "잘 모르겠어요"];
 // 받는 부서를 모르면 운영(NativeOps)이 받아서 넘긴다
 const UNKNOWN_TARGET = "NativeOps";
 const MAX = 1000;
@@ -129,7 +131,7 @@ function InquiryView() {
               <span>유형</span>
               <div className="wd-seg">
                 {INQUIRY_TYPES.map((t) => (
-                  <button type="button" key={t} className={form.type === t ? "on" : ""} onClick={() => setForm({ ...form, type: t })}>
+                  <button type="button" key={t} className={form.type === t ? "on" : ""} onClick={() => setForm({ ...form, type: t, dept: t === REVIEW_TYPE ? REVIEW_DEPT : form.dept === REVIEW_DEPT && form.type === REVIEW_TYPE ? "" : form.dept })}>
                     {t}
                   </button>
                 ))}
@@ -137,8 +139,9 @@ function InquiryView() {
             </div>
             <div className="wd-field">
               <span>받는 부서</span>
+              {form.type === REVIEW_TYPE && <p className="wd-t9 wd-faint" style={{ margin: "0 0 8px" }}>책임심의는 Founder가 받아요.</p>}
               <div className="wd-chips" role="radiogroup">
-                {TARGETS.map((d) => (
+                {(form.type === REVIEW_TYPE ? [REVIEW_DEPT] : TARGETS).map((d) => (
                   <button type="button" role="radio" aria-checked={form.dept === d} key={d} className={`wd-chip ${form.dept === d ? "bon" : ""}`} onClick={() => setForm({ ...form, dept: d })}>
                     {d}
                   </button>

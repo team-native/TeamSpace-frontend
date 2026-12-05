@@ -5,7 +5,6 @@ const HELP: [string, string][] = [
   ["운영진에게 문의", "/inhouse/community/inquiry"],
   ["운영 제안", "/inhouse/community/proposals"],
   ["구성원 활동 기준", "/inhouse/documents"],
-  ["Native 연혁", "/inhouse/team#native-history-title"],
 ];
 
 const HOMEPAGE = "https://native-homepage.vercel.app";
