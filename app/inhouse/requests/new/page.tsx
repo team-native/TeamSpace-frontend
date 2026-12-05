@@ -33,7 +33,7 @@ type Form = {
 };
 
 const MAX_REASON = 500;
-const FA_LIMIT = 300000;
+const FA_LIMIT = 200000;
 const MAX_FILE = 10 * 1024 * 1024;
 
 const blank = (kind: Form["kind"]): Form => ({
@@ -364,7 +364,7 @@ function NewRequest() {
                 {form.kind === "expense" && amount >= FA_LIMIT && (
                   <div style={{ paddingBottom: 0 }}>
                     <b className="wd-t11">FA · 최종 승인</b>
-                    <p className="wd-t9 wd-faint" style={{ margin: "3px 0 0" }}>30만원 이상이라 자동 추가</p>
+                    <p className="wd-t9 wd-faint" style={{ margin: "3px 0 0" }}>20만원 이상이라 자동 추가</p>
                   </div>
                 )}
               </div>
