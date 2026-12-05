@@ -81,6 +81,11 @@ export function toProject(p: Raw): Project {
 
 type Page = { items: Raw[]; nextCursor: string | null };
 
+// 전체 프로젝트: GET /projects (q · status · recruitingOnly)
+export async function fetchProjects(opts: { q?: string; status?: string; recruitingOnly?: boolean } = {}) {
+  const page = await api<Page>("/projects", { query: { q: opts.q || undefined, status: opts.status || undefined, recruitingOnly: opts.recruitingOnly || undefined, limit: 100 } });
+  return page.items.map(toProject);
+}
 export const fetchMyProjects = async () => (await api<Page>("/me/projects")).items.map(toProject);
 export const fetchProject = async (id: string) => toProject(await api<Raw>(`/projects/${encodeURIComponent(id)}`));
 export const applyProject = (id: string, body: { position: string; hours: string; note: string }) =>
