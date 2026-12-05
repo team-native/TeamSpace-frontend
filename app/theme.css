@@ -327,7 +327,7 @@ html[data-theme] .pf-shell .hd{width:min(var(--page-w),100% - calc(var(--page-gu
 .hd-empty{margin:0;font-size:14px;color:var(--t-faint)}
 html[data-theme] .hd .hd-more{font-size:14px;font-weight:600;color:var(--t-blue);white-space:nowrap}
 .hd-more:hover{text-decoration:underline}
-html[data-theme] .hd .hd-pill{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 6px 0 20px;background:var(--t-ink);border-radius:22px;color:var(--t-bg);font-size:14px;font-weight:600;white-space:nowrap;transition:transform .2s}
+html[data-theme] .hd .hd-pill{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 6px 0 20px;background:var(--t-ink);border-radius:22px;color:var(--t-bg);font-size:14px;font-weight:600;white-space:nowrap;transition:transform .2s,opacity .2s}
 .hd-pill i{display:grid;place-items:center;width:32px;height:32px;background:var(--t-bg);border-radius:50%;color:var(--t-ink);font-style:normal;transition:transform .25s cubic-bezier(.22,1,.36,1)}
 html[data-theme] .hd .hd-pill.line{background:var(--t-soft);color:var(--t-ink)}
 .hd-pill.line i{background:var(--t-card)}
@@ -575,9 +575,7 @@ html[data-theme] .pf-profile-avatar[data-bg=WHITE]{background:#fff!important;box
 
 /* 버튼: 누를 수 있다는 걸 알리는 빛줄기 */
 .hd-pill{position:relative;overflow:hidden;isolation:isolate}
-.hd-pill:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s cubic-bezier(.22,1,.36,1)}
-.hd-pill.line:before{background:linear-gradient(110deg,transparent 30%,#1f56e81f 50%,transparent 70%)}
-.hd-pill:hover:before{transform:translateX(120%)}
+.hd-pill:hover{opacity:.86}
 .hd-pill:active{scale:.97}
 
 /* 첫 화면 카드: 흐릿하게 떠올라 또렷해지고, 마우스를 따라 기울며 빛이 따라온다 */
@@ -626,7 +624,6 @@ html[data-theme=dark] .hd-hero-cards .hd-card:after{background:radial-gradient(4
 @media (prefers-reduced-motion:reduce){
   .hd-intro h1 .hd-line>span,.hd-intro>p,.hd-intro .hd-pill,.hd-hero-cards .hd-card,.hd-spark svg,.hd-spark-dot,.hd-spark-dot:after,.hd-appr>a,.hd-approval>strong,.hd-word,.fin-dot,.hd-poollist li,.hd-pooltotal{animation:none!important}
   .hd-hero-cards .hd-card{transform:none}
-  .hd-pill:before{display:none}
 }
 .hd-statement span{color:inherit}
 .hd-statement .hd-rest{color:var(--t-faint)}
@@ -675,12 +672,11 @@ html[data-theme] .pf-shell .wd-card:not(.hd *){border-color:transparent!importan
 .pf-shell a.wd-card,.pf-shell button.wd-card{transition:translate .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
 .pf-shell a.wd-card:hover,.pf-shell button.wd-card:hover{translate:0 -4px;box-shadow:0 18px 40px #1b243012}
 html[data-theme=dark] .pf-shell a.wd-card:hover{box-shadow:none;background:#1d1f24}
-/* 버튼: 둥근 알약, 지나가는 빛, 누르면 눌림 */
+/* 버튼: 둥근 알약, 누르면 눌림 */
 html[data-theme] .wd-scope .wd-btn{border-radius:999px;position:relative;overflow:hidden;isolation:isolate;transition:scale .15s,background-color .2s,opacity .2s}
 html[data-theme] .wd-scope .wd-btn:not(.sm){padding:0 20px}
-.wd-scope .wd-btn:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,#ffffff38 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s cubic-bezier(.22,1,.36,1)}
-.wd-scope .wd-btn:is(.ghost,.line,.danger):before{background:linear-gradient(110deg,transparent 30%,#1f56e814 50%,transparent 70%)}
-.wd-scope .wd-btn:hover:before{transform:translateX(120%)}
+/* 지나가는 빛은 과해서 뺐다. 호버는 살짝 옅어지기만 */
+html[data-theme] .wd-scope .wd-btn:not(:disabled):hover{opacity:.86}
 .wd-scope .wd-btn:active{scale:.97}
 html[data-theme] .wd-scope .wd-btn.line{border-color:transparent!important;background:var(--t-soft)}
 
@@ -747,8 +743,7 @@ html[data-theme] .pf-login-submit{position:relative;display:flex;align-items:cen
 html[data-theme] .pf-login-submit i{display:grid;place-items:center;width:34px;height:34px;overflow:hidden;border-radius:50%;background:var(--t-bg);color:var(--t-ink);font-style:normal;font-size:15px}
 html[data-theme] .pf-login-submit i span{display:inline-block}
 html[data-theme] .pf-login-submit:hover i span{animation:hd-pass-x .5s cubic-bezier(.5,0,.2,1)}
-html[data-theme] .pf-login-submit:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,#ffffff33 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s cubic-bezier(.22,1,.36,1)}
-html[data-theme] .pf-login-submit:hover:before{transform:translateX(120%)}
+html[data-theme] .pf-login-submit:hover{opacity:.9}
 html[data-theme] .pf-login-submit:active{scale:.98}
 html[data-theme] .pf-login-submit[aria-busy=true]{opacity:.7}
 html[data-theme] .pf-login-submit[aria-busy=true] i span{animation:t-spin .8s linear infinite}
@@ -763,7 +758,6 @@ html[data-theme] .pf-login-form .wd-banner{text-align:left}
 
 @media (prefers-reduced-motion:reduce){
   .hd-tiles>a,.pf-shell h1,.pf-shell h1~p,.pf-shell .wd-card,.pf-shell .wd-list>*,.pf-shell :is(.wd-banner,.wd-chips,.wd-tabs,.wd-seg),.wd-banner,.wd-scope :is(.wd-scrim,.wd-modal,.wd-alert,.wd-toast),.wd-alert .ico,.pf-login-page *{animation:none!important}
-  .wd-scope .wd-btn:before,.pf-login-submit:before{display:none}
 }
 
 /* ==== 재무·결재·문서 화면의 옛 카드: 홈과 같은 테두리 없는 흰 면 ==== */

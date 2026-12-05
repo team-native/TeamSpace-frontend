@@ -93,7 +93,7 @@ export default function PostPage() {
     return (
       <CommunityShell>
         <EmptyState
-          icon={<span style={{ display: "inline-block", transform: "translateY(5px)" }}>?</span>}
+          icon="?"
           title="게시글을 찾을 수 없어요"
           description="삭제됐거나 숨김 처리된 글이에요."
           actionLabel="목록으로"
