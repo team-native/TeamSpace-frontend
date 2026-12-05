@@ -11,10 +11,11 @@ import {
   STAFF_ROLES,
   createApproval,
   fetchApproval,
-  fetchProjectNames,
+  fetchProjectOptions,
   updateApproval,
   uploadFile,
   type ApprovalInput,
+  type ProjectOption,
   type Uploaded,
 } from "@/lib/approvals";
 import { won } from "@/lib/inhouse";
@@ -70,7 +71,7 @@ function NewRequest() {
   const [form, setForm] = useState<Form>(() => blank(kind));
   const [savedId, setSavedId] = useState<string | null>(editId);
   const [templateTitle, setTemplateTitle] = useState("");
-  const [projects, setProjects] = useState<string[]>([]);
+  const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [savedAt, setSavedAt] = useState("");
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,7 +79,7 @@ function NewRequest() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchProjectNames()
+    fetchProjectOptions()
       .then(setProjects)
       .catch(() => setProjects([]));
   }, []);
@@ -129,6 +130,7 @@ function NewRequest() {
     amount: form.kind === "expense" ? amount : 0,
     useDate: form.useDate,
     project: form.project,
+    projectId: projects.find((p) => p.name === form.project)?.id ?? "",
     reason: form.reason.trim(),
     files: form.files.map((f) => f.id),
     staff: Object.fromEntries(Object.entries(form.staff).filter(([, n]) => n > 0)),
@@ -287,7 +289,7 @@ function NewRequest() {
               </span>
               <select className="wd-input" required={form.kind === "project"} value={form.project} onChange={(e) => set("project", e.target.value)}>
                 <option value="">선택 안 함</option>
-                {[...new Set([...projects, form.project].filter(Boolean))].map((p) => (
+                {[...new Set([...projects.map((p) => p.name), form.project].filter(Boolean))].map((p) => (
                   <option key={p}>{p}</option>
                 ))}
               </select>
