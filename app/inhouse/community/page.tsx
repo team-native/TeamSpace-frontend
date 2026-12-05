@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -102,7 +103,7 @@ function Board() {
           글쓰기
         </Link>
       </section>
-      <div className="wd-between" style={{ marginBottom: 6, flexWrap: "wrap" }}>
+      <div className="wd-between" style={{ marginBottom: 16, gap: 12, flexWrap: "wrap" }}>
         <div className="wd-chips">
           {FILTER_CATEGORIES.map((c) => (
             <button type="button" key={c} className={`wd-chip ${category === c ? "on" : ""}`} onClick={() => setCategory(c)}>
@@ -112,7 +113,7 @@ function Board() {
         </div>
         <div className="wd-row" style={{ flexWrap: "wrap" }}>
           <label className="wd-search" style={{ width: 240, height: 38 }}>
-            <i>⌕</i>
+            <i aria-hidden="true"><Search size={15} strokeWidth={1.8} /></i>
             <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="제목 · 내용 검색" />
           </label>
           <div className="wd-tabs">
@@ -124,7 +125,7 @@ function Board() {
           </div>
         </div>
       </div>
-      <div className={mineOnly ? "" : "t-side t-side-280"} style={mineOnly ? undefined : { marginTop: 6 }}>
+      <div className={mineOnly ? "" : "t-side t-side-280"} >
         <div style={{ minWidth: 0 }}>
         {error && (
           <div className="wd-banner danger" role="alert" style={{ margin: "12px 0", padding: "12px 14px" }}>
