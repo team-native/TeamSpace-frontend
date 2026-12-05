@@ -2,7 +2,11 @@
 import { api } from "./api";
 import type { Tone } from "./shared";
 
-export const INQUIRY_TYPES = ["문의", "건의", "불편 신고"] as const;
+export const INQUIRY_TYPES = ["문의", "건의", "불편 신고", "책임심의"] as const;
+// 책임심의는 Founder 가 받는다. 서버 유형 목록에 아직 없어서 "불편 신고" 로 보내고 제목 머리표로 구분한다
+export const REVIEW_TYPE = "책임심의";
+export const REVIEW_DEPT = "Founder";
+const REVIEW_TAG = "[책임심의] ";
 export const INQUIRY_STEPS = ["접수", "검토 중", "답변 완료"] as const;
 export type InquiryStatus = "접수" | "검토 중" | "답변 완료" | "해결됨";
 export const INQUIRY_TONE: Record<InquiryStatus, Tone> = { 접수: "", "검토 중": "blue", "답변 완료": "green", 해결됨: "dark" };
@@ -52,9 +56,9 @@ export function toInquiry(q: ServerInquiry): Inquiry {
   const steps = (q.steps ?? []).map((s) => stamp(s));
   return {
     id: String(q.id),
-    type: q.type || "문의",
+    type: (q.title ?? "").startsWith(REVIEW_TAG) ? REVIEW_TYPE : q.type || "문의",
     dept: q.dept || "",
-    title: q.title ?? "",
+    title: (q.title ?? "").replace(REVIEW_TAG, ""),
     body: q.body ?? "",
     anonymous: !!q.anonymous,
     status,
@@ -73,7 +77,11 @@ export async function fetchInquiries(cursor?: string | null) {
 }
 
 export type InquiryInput = { type: string; dept: string; title: string; body: string; anonymous: boolean };
-export const createInquiry = (input: InquiryInput) => api<{ id: string; status: string }>("/inquiries", { method: "POST", body: input });
+export const createInquiry = (input: InquiryInput) =>
+  api<{ id: string; status: string }>("/inquiries", {
+    method: "POST",
+    body: input.type === REVIEW_TYPE ? { ...input, type: "불편 신고", dept: REVIEW_DEPT, title: REVIEW_TAG + input.title } : input,
+  });
 export const resolveInquiry = (id: string) => api<{ id: string; status: string }>(`/inquiries/${encodeURIComponent(id)}/resolve`, { method: "POST" });
 export const addInquiryReply = async (id: string, text: string) =>
   toReply(await api<ServerReply>(`/inquiries/${encodeURIComponent(id)}/comments`, { method: "POST", body: { text } }));
