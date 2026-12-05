@@ -10,7 +10,7 @@ import ProfileAvatar from "./ProfileAvatar";
 import { PROFILE_EVENT, type Profile } from "./useProfilePhoto";
 import { isStaff, signOut, useMe } from "@/lib/session";
 
-const MENU: [string, string][] = [
+export const MENU: [string, string][] = [
   ["홈", "/inhouse"],
   ["재무", "/inhouse/finance"],
   ["결재", "/inhouse/requests"],
@@ -19,7 +19,7 @@ const MENU: [string, string][] = [
   ["커뮤니티", "/inhouse/community"],
 ];
 
-const PROFILE_MENU: [string, string, string][] = [
+export const PROFILE_MENU: [string, string, string][] = [
   ["내 공간", "나에게 온 결재 · 일정", "/inhouse/my"],
   ["프로필 수정", "사진 · 소개 · 관심사", "/inhouse/my/profile"],
   ["설정", "알림 · 테마 · 비밀번호", "/inhouse/my/settings"],
