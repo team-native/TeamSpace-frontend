@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CommunityShell from "@/components/inhouse/CommunityShell";
@@ -96,7 +97,7 @@ export default function ProposalsPage() {
         </div>
         <div className="wd-row" style={{ flexWrap: "wrap" }}>
           <label className="wd-search" style={{ width: 220, height: 38 }}>
-            <i>⌕</i>
+            <i aria-hidden="true"><Search size={15} strokeWidth={1.8} /></i>
             <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="제목 · 내용 검색" />
           </label>
           <select className="wd-input" aria-label="담당 부서" value={dept} onChange={(e) => setDept(e.target.value)} style={{ height: 38, width: "auto" }}>
