@@ -123,6 +123,9 @@ function NewRequest() {
   const amount = Number(form.amount.replace(/[^0-9]/g, "")) || 0;
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
 
+  // 서버 projectId 는 정수 또는 null 만 받는다. 빈 문자열을 보내면 422
+  const toProjectId = (id?: string) => (id && /^\d+$/.test(id) ? Number(id) : null);
+
   const input = (): ApprovalInput => ({
     kind: form.kind === "expense" ? "비용 승인" : "인력 지원",
     type: form.kind === "expense" ? form.type : Object.entries(form.staff).filter(([, n]) => n > 0).map(([r, n]) => `${r} ${n}명`).join(", "),
@@ -130,7 +133,7 @@ function NewRequest() {
     amount: form.kind === "expense" ? amount : 0,
     useDate: form.useDate,
     project: form.project,
-    projectId: projects.find((p) => p.name === form.project)?.id ?? "",
+    projectId: toProjectId(projects.find((p) => p.name === form.project)?.id),
     reason: form.reason.trim(),
     files: form.files.map((f) => f.id),
     staff: Object.fromEntries(Object.entries(form.staff).filter(([, n]) => n > 0)),
