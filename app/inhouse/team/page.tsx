@@ -3,6 +3,7 @@
 import PortalShell from "@/components/inhouse/PortalShell";
 import { useOrganization } from "@/lib/organization";
 import TeamFinder from "@/components/inhouse/TeamFinder";
+import NativeHistory from "@/components/inhouse/NativeHistory";
 
 export default function TeamPage() {
   // 실패하면 PortalShell 이 오류 화면(다시 불러오기)을 보여준다
@@ -33,6 +34,7 @@ export default function TeamPage() {
           </section>
 
           <TeamFinder org={org} />
+          <NativeHistory />
 
         </div>
       )}

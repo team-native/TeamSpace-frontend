@@ -6,10 +6,10 @@ import { readAuthorProfile, type AuthorProfile } from "./shared";
 const nameOf = (a: unknown) => (typeof a === "string" ? a : a && typeof a === "object" && "name" in a ? String((a as { name: unknown }).name ?? "") : "");
 
 // 제안은 담당 부서로 보낸다. category 에 담고, 서버 공식 부서 목록에 있는 곳이면 dept 에도 담아 그 부서가 처리할 수 있게 한다
-export const PROPOSAL_DEPTS = ["NativeOps", "FA", "PM / PO", "전공 리더", "NativeLab", "Design & Client"] as const;
+export const PROPOSAL_DEPTS = ["NativeOps", "FA", "PM / PO", "전공 리더", "NativeLab", "Design & Client", "Founder"] as const;
 
 // 서버 상태 이름 그대로
-const OFFICIAL_DEPTS = ["NativeOps", "FA", "NativeLab", "IT", "iOS", "Android", "Flutter", "Frontend", "Backend", "DevOps", "Design & Client"];
+const OFFICIAL_DEPTS = ["NativeOps", "FA", "NativeLab", "IT", "iOS", "Android", "Flutter", "Frontend", "Backend", "DevOps", "Design & Client", "Founder"];
 const deptKey = (d: string) => d.toLowerCase().replace(/[^a-z가-힣]/g, "");
 export const officialDept = (d: string) => OFFICIAL_DEPTS.find((x) => deptKey(x) === deptKey(d)) ?? null;
 export const sameDept = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && deptKey(a) === deptKey(b);
