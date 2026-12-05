@@ -182,7 +182,7 @@ function InquiryView() {
             </div>
           </form>
           <aside className="wd-card soft">
-            <h3 style={{ fontSize: 12 }}>익명으로 보내면</h3>
+            <h3 style={{ fontSize: 14 }}>익명으로 보내면</h3>
             <p className="wd-t10 wd-muted" style={{ lineHeight: 1.7, margin: "8px 0 0" }}>
               받는 부서도 작성자를 볼 수 없어요. 답변은 &lsquo;내 문의&rsquo;에서 확인할 수 있고, 답변이 오면 알림을 드려요.
             </p>

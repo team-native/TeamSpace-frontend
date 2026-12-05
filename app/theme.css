@@ -922,3 +922,28 @@ html[data-theme=dark] .pj-card:hover{box-shadow:none;background:#1d1f24}
   .wd-scope .nh-items{margin-left:6px;padding-left:22px}
   .wd-scope .nh-dot{left:-30px}
 }
+
+/* 폼 템플릿: 라벨 · 선택 버튼 · 칩을 입력창(soft 채움, 둥근 모서리)과 같은 결로 */
+html[data-theme] body .wd-scope .wd-field{margin-bottom:24px}
+html[data-theme] body .wd-scope .wd-field>span{margin-bottom:10px;font-size:13px;font-weight:600;color:var(--t-ink);letter-spacing:-.01em}
+html[data-theme] body .wd-scope .wd-field>span em{font-size:12px;font-weight:500;color:var(--t-faint)}
+html[data-theme] body .wd-scope .wd-seg{gap:4px;padding:4px;border-radius:14px;background:var(--t-soft)}
+html[data-theme] body .wd-scope .wd-seg>button{height:40px;border:0;border-radius:10px;background:transparent;color:var(--t-muted);font-size:13px;font-weight:600;transition:background-color .2s,color .2s,box-shadow .2s}
+html[data-theme] body .wd-scope .wd-seg>button:hover{color:var(--t-ink)}
+html[data-theme] body .wd-scope .wd-seg>button.on{background:var(--t-card);color:var(--t-ink);box-shadow:0 1px 3px #1b243014,0 1px 1px #1b24300a}
+html[data-theme=dark] body .wd-scope .wd-seg>button.on{background:var(--t-line);box-shadow:none}
+html[data-theme] body .wd-scope .wd-field .wd-chips{gap:8px}
+html[data-theme] .pf-shell .wd-scope .wd-field button.wd-chip:not([aria-pressed]){height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--t-soft);color:var(--t-text);font-size:13px;font-weight:600;transition:background-color .2s,color .2s}
+html[data-theme] .pf-shell .wd-scope .wd-field button.wd-chip:not([aria-pressed]):hover{color:var(--t-ink)}
+html[data-theme] .pf-shell .wd-scope .wd-field button.wd-chip.bon:not([aria-pressed]){background:var(--t-ink);color:var(--t-bg)}
+html[data-theme] .pf-shell .wd-scope .wd-field>p{font-size:12px}
+
+/* 헤더: 메뉴가 늘어도 가운데 정렬 유지 (양옆 칸을 0까지 줄 수 있게) */
+@media (min-width:951px){
+  html[data-theme] .pf-header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  html[data-theme] .pf-header nav>a{white-space:nowrap}
+  html[data-theme] .pf-header .pf-member{justify-self:end;min-width:0}
+}
+@media (min-width:951px) and (max-width:1180px){
+  html[data-theme] .pf-header nav>a{padding:0 9px!important}
+}
