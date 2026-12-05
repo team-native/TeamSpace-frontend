@@ -23,6 +23,7 @@ export type Approval = {
   author: string;
   authorId: string;
   project: string;
+  projectId: string;
   useDate: string;
   reason: string;
   period: string;
@@ -76,6 +77,7 @@ export function toApproval(a: ServerApproval): Approval {
     author: str(a.author),
     authorId: str(a.authorId),
     project: str(a.project),
+    projectId: str(a.projectId),
     useDate: str(a.useDate),
     reason: str(a.reason),
     period: str(a.period),
@@ -122,6 +124,8 @@ export type ApprovalInput = {
   amount: number;
   useDate: string;
   project: string;
+  // 프로젝트 id. 서버가 프로젝트 PM 을 결재선에 넣을 때 쓴다 (프로젝트를 고르지 않았으면 빈 값)
+  projectId?: string;
   reason: string;
   files: string[];
   staff: Record<string, number>;
@@ -148,7 +152,13 @@ export async function uploadFile(file: File): Promise<Uploaded> {
   return { id: String(b.id), name: b.filename || file.name, size: b.size ?? file.size, contentType: file.type };
 }
 
-export async function fetchProjectNames(): Promise<string[]> {
-  const page = await api<{ items: { name?: string; title?: string }[] }>("/projects", { query: { limit: 100 } });
-  return [...new Set(page.items.map((p) => p.name || p.title || "").filter(Boolean))];
+export type ProjectOption = { id: string; name: string };
+
+// 결재선에 프로젝트 PM 을 넣으려면 서버가 프로젝트를 id 로 찾아야 해서 이름과 id 를 함께 받는다
+export async function fetchProjectOptions(): Promise<ProjectOption[]> {
+  const page = await api<{ items: { id?: string | number; name?: string; title?: string }[] }>("/projects", { query: { limit: 100 } });
+  const seen = new Set<string>();
+  return page.items
+    .map((p) => ({ id: p.id == null ? "" : String(p.id), name: p.name || p.title || "" }))
+    .filter((p) => p.name && !seen.has(p.name) && seen.add(p.name));
 }
