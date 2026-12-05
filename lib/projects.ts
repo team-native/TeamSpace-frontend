@@ -161,3 +161,17 @@ export async function fetchActivity(cursor?: string | null) {
   const page = await api<Page>("/me/activity", { query: { cursor: cursor ?? undefined, limit: 20 } });
   return { items: page.items.map(toActivity), nextCursor: page.nextCursor };
 }
+
+// ---- 프로젝트 승인 ----
+// 구성원은 결재(kind "프로젝트 승인")로 올리고, 최종 승인되면 POST /admin/projects 로 목록에 올린다
+export const PROJECT_APPROVAL = "프로젝트 승인";
+export const PROJECT_TRACKS = ["Native", "NativeLab"] as const;
+
+export const registerProject = (input: { name: string; description: string; pm: string; period: string; track: string }) =>
+  api<Raw>("/admin/projects", { method: "POST", body: { ...input, status: "진행 중", progress: 0 } });
+
+// 같은 이름이 이미 올라가 있는지
+export async function projectExists(name: string) {
+  const items = await fetchProjects({ q: name });
+  return items.some((p) => p.name.trim() === name.trim());
+}

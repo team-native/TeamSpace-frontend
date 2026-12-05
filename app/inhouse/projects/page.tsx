@@ -59,6 +59,9 @@ export default function ProjectsPage() {
               전공동아리 메인 프로젝트부터 NativeLab 외주까지, 승인된 프로젝트가 모두 여기에 올라와요.
             </p>
           </div>
+          <Link className="wd-btn" href="/inhouse/projects/new">
+            프로젝트 승인 요청
+          </Link>
         </section>
 
         {list && (
