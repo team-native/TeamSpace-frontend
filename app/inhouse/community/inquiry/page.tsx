@@ -17,7 +17,7 @@ import {
 } from "@/lib/inquiries";
 import { useMe } from "@/lib/session";
 
-const TARGETS = ["NativeOps", "PMO", "FA", "Leader", "잘 모르겠어요"];
+const TARGETS = ["NativeOps", "PMO", "FA", "Leader", "Founder", "책임심의", "잘 모르겠어요"];
 // 받는 부서를 모르면 운영(NativeOps)이 받아서 넘긴다
 const UNKNOWN_TARGET = "NativeOps";
 const MAX = 1000;
