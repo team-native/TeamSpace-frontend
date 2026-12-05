@@ -947,3 +947,22 @@ html[data-theme] .pf-shell .wd-scope .wd-field>p{font-size:12px}
 @media (min-width:951px) and (max-width:1180px){
   html[data-theme] .pf-header nav>a{padding:0 9px!important}
 }
+/* 내 캘린더: 카드 안에 고른 격자로 그리고, 빈 칸 없이 마지막 주까지 채운다 */
+html[data-theme] .t-cal{border:1px solid var(--t-line);border-radius:12px;overflow:hidden;background:var(--t-card)}
+html[data-theme] .t-cal>div{min-height:104px;padding:10px;border:0;border-right:1px solid var(--t-line);border-bottom:1px solid var(--t-line);background:var(--t-card);font-size:13px;font-weight:550;color:var(--t-text);transition:background-color .15s}
+html[data-theme] .t-cal>div:nth-child(7n){border-right:0}
+html[data-theme] .t-cal>div:nth-last-child(-n+7){border-bottom:0}
+html[data-theme] .t-cal>div:not(.head):hover{background:var(--t-soft)}
+html[data-theme] .t-cal>div.head{min-height:auto;padding:12px 10px;background:var(--t-soft);color:var(--t-faint);font-size:12px;font-weight:650;text-align:center;border-bottom:1px solid var(--t-line)}
+html[data-theme] .t-cal>div.sun>span:first-child,html[data-theme] .t-cal>div.head.sun{color:var(--t-red)}
+html[data-theme] .t-cal>div.sat>span:first-child,html[data-theme] .t-cal>div.head.sat{color:var(--t-blue)}
+html[data-theme] .t-cal>div.dim{background:var(--t-card)}
+html[data-theme] .t-cal>div.dim>span:first-child{color:var(--t-faint);opacity:.45}
+html[data-theme] .t-cal>div>span:first-child{display:inline-grid;place-items:center;min-width:26px;height:26px;margin:-3px 0 0 -3px;border-radius:50%}
+html[data-theme] .t-cal>div.today>span:first-child{background:var(--t-blue);color:#fff;font-weight:700}
+html[data-theme] .t-cal .ev{margin-top:6px;padding:5px 8px;border-radius:6px;font-size:11px;cursor:pointer}
+html[data-theme] .t-cal-panel{position:sticky;top:88px}
+.t-cal-empty{display:grid;justify-items:center;gap:6px;padding:28px 8px;text-align:center;color:var(--t-faint)}
+.t-cal-empty b{margin-top:6px;color:var(--t-ink);font-size:14px}
+.t-cal-empty span{font-size:12px;line-height:1.5}
+@media (width<=900px){html[data-theme] .t-cal>div:not(.head){min-height:64px;padding:6px}html[data-theme] .t-cal-panel{position:static}}
