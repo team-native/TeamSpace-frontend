@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MyShell, { MyTitle } from "@/components/inhouse/MyShell";
 import { useToast } from "@/components/inhouse/ui";
@@ -135,30 +135,27 @@ export default function CalendarPage() {
         title={`${ym.y}년 ${ym.m + 1}월`}
         sub="일정을 누르면 상세와 참석 응답이 열려요."
         right={
-          <div className="wd-row" style={{ gap: 6 }}>
+          <div className="t-cal-nav">
             {admin && (
               <Link className="wd-btn sm" href="/inhouse/admin/events/new">
                 + 일정
               </Link>
             )}
-            <button type="button" className="wd-btn line sm" onClick={() => shift(-1)} aria-label="이전 달">
-              ‹
-            </button>
-            <button
-              type="button"
-              className="wd-btn line sm"
-              disabled={isThisMonth}
-              onClick={() => setYm({ y: now.getFullYear(), m: now.getMonth() })}
-            >
-              오늘
-            </button>
-            <button type="button" className="wd-btn line sm" onClick={() => shift(1)} aria-label="다음 달">
-              ›
-            </button>
+            <div>
+              <button type="button" onClick={() => shift(-1)} aria-label="이전 달">
+                <ChevronLeft aria-hidden />
+              </button>
+              <button type="button" disabled={isThisMonth} onClick={() => setYm({ y: now.getFullYear(), m: now.getMonth() })}>
+                오늘
+              </button>
+              <button type="button" onClick={() => shift(1)} aria-label="다음 달">
+                <ChevronRight aria-hidden />
+              </button>
+            </div>
           </div>
         }
       />
-      <div className="wd-seg" style={{ marginBottom: 14, maxWidth: 360 }}>
+      <div className="wd-seg t-cal-scope" style={{ marginBottom: 16, maxWidth: 360 }}>
         {SCOPES.map((s) => (
           <button type="button" key={s} className={scope === s ? "on" : ""} aria-pressed={scope === s} onClick={() => setScope(s)}>
             {s}
@@ -196,7 +193,7 @@ export default function CalendarPage() {
                     type="button"
                     key={e.id}
                     className={`ev ${selectedId === e.id ? "sel" : e.tone}`}
-                    style={{ border: 0, width: "100%", textAlign: "left" }}
+                    style={{ width: "100%", textAlign: "left" }}
                     onClick={() => setSelectedId(e.id)}
                   >
                     {e.title}
