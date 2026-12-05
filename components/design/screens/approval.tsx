@@ -199,7 +199,7 @@ export function ApprovalWrite() {
                 </div>
                 <div style={{ paddingBottom: 0 }}>
                   <b className="wd-t11">정민재 · 최종 승인</b>
-                  <p className="wd-t9 wd-faint" style={{ margin: "3px 0 0" }}>FA · 30만원 이상 자동 추가</p>
+                  <p className="wd-t9 wd-faint" style={{ margin: "3px 0 0" }}>FA · 20만원 이상 자동 추가</p>
                 </div>
               </div>
             </section>
