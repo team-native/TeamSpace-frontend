@@ -20,6 +20,8 @@ export type Project = {
   due: string;
   milestone: string;
   pm: string;
+  // PM 계정 id. 결재 때 서버가 projectId → pmId 로 PM 을 찾아 결재선에 넣는다
+  pmId: string;
   members: Member[];
   openings: Opening[];
 };
@@ -74,6 +76,7 @@ export function toProject(p: Raw): Project {
     due: str(p.due),
     milestone: str(p.nextMilestone ?? p.milestone),
     pm: str(p.pm),
+    pmId: str(p.pmId),
     members: (Array.isArray(p.members) ? p.members : []).map(toMember).filter((m): m is Member => !!m),
     openings: (Array.isArray(p.openings) ? p.openings : []).map(toOpening).filter((o): o is Opening => !!o),
   };
@@ -167,8 +170,8 @@ export async function fetchActivity(cursor?: string | null) {
 export const PROJECT_APPROVAL = "프로젝트 승인";
 export const PROJECT_TRACKS = ["Native", "NativeLab"] as const;
 
-export const registerProject = (input: { name: string; description: string; pm: string; period: string; track: string }) =>
-  api<Raw>("/admin/projects", { method: "POST", body: { ...input, status: "진행 중", progress: 0 } });
+export const registerProject = ({ pmId, ...input }: { name: string; description: string; pm: string; pmId?: string; period: string; track: string }) =>
+  api<Raw>("/admin/projects", { method: "POST", body: { ...input, ...(pmId ? { pmId } : {}), status: "진행 중", progress: 0 } });
 
 // 같은 이름이 이미 올라가 있는지
 export async function projectExists(name: string) {
