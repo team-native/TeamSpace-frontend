@@ -73,7 +73,7 @@ export default function ApprovalDetailPage() {
   const publishProject = async () => {
     if (await projectExists(approval.title)) return;
     const [description] = approval.reason.split("\n\n함께할 사람:");
-    await registerProject({ name: approval.title, description: description.trim(), pm: approval.author, period: approval.period, track: approval.type });
+    await registerProject({ name: approval.title, description: description.trim(), pm: approval.author, pmId: approval.authorId, period: approval.period, track: approval.type });
   };
 
   const run = async (fn: () => Promise<unknown>, done: string) => {
