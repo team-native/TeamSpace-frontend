@@ -3,9 +3,10 @@ import { api } from "./api";
 import type { Tone } from "./shared";
 
 export const INQUIRY_TYPES = ["문의", "건의", "불편 신고", "책임심의"] as const;
-// 책임심의는 Founder 가 받는다. 서버 유형 목록에 아직 없어서 "불편 신고" 로 보내고 제목 머리표로 구분한다
+// 책임심의는 Founder 가 받는다
 export const REVIEW_TYPE = "책임심의";
 export const REVIEW_DEPT = "Founder";
+// 서버에 책임심의 유형이 생기기 전 "불편 신고" + 제목 머리표로 보낸 글도 책임심의로 읽는다
 const REVIEW_TAG = "[책임심의] ";
 export const INQUIRY_STEPS = ["접수", "검토 중", "답변 완료"] as const;
 export type InquiryStatus = "접수" | "검토 중" | "답변 완료" | "해결됨";
@@ -80,7 +81,7 @@ export type InquiryInput = { type: string; dept: string; title: string; body: st
 export const createInquiry = (input: InquiryInput) =>
   api<{ id: string; status: string }>("/inquiries", {
     method: "POST",
-    body: input.type === REVIEW_TYPE ? { ...input, type: "불편 신고", dept: REVIEW_DEPT, title: REVIEW_TAG + input.title } : input,
+    body: input.type === REVIEW_TYPE ? { ...input, dept: REVIEW_DEPT } : input,
   });
 export const resolveInquiry = (id: string) => api<{ id: string; status: string }>(`/inquiries/${encodeURIComponent(id)}/resolve`, { method: "POST" });
 export const addInquiryReply = async (id: string, text: string) =>
