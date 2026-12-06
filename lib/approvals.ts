@@ -124,8 +124,8 @@ export type ApprovalInput = {
   amount: number;
   useDate: string;
   project: string;
-  // 프로젝트 id. 서버가 프로젝트 PM 을 결재선에 넣을 때 쓴다 (프로젝트를 고르지 않았으면 빈 값)
-  projectId?: string;
+  // 프로젝트 id(정수). 서버가 프로젝트 PM 을 결재선에 넣을 때 쓴다. 고르지 않았으면 null
+  projectId?: number | null;
   reason: string;
   files: string[];
   staff: Record<string, number>;
