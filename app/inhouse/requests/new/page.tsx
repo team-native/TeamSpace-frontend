@@ -11,10 +11,11 @@ import {
   STAFF_ROLES,
   createApproval,
   fetchApproval,
-  fetchProjectNames,
+  fetchProjectOptions,
   updateApproval,
   uploadFile,
   type ApprovalInput,
+  type ProjectOption,
   type Uploaded,
 } from "@/lib/approvals";
 import { won } from "@/lib/inhouse";
@@ -33,7 +34,7 @@ type Form = {
 };
 
 const MAX_REASON = 500;
-const FA_LIMIT = 300000;
+const FA_LIMIT = 200000;
 const MAX_FILE = 10 * 1024 * 1024;
 
 const blank = (kind: Form["kind"]): Form => ({
@@ -70,7 +71,7 @@ function NewRequest() {
   const [form, setForm] = useState<Form>(() => blank(kind));
   const [savedId, setSavedId] = useState<string | null>(editId);
   const [templateTitle, setTemplateTitle] = useState("");
-  const [projects, setProjects] = useState<string[]>([]);
+  const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [savedAt, setSavedAt] = useState("");
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,7 +79,7 @@ function NewRequest() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchProjectNames()
+    fetchProjectOptions()
       .then(setProjects)
       .catch(() => setProjects([]));
   }, []);
@@ -122,6 +123,9 @@ function NewRequest() {
   const amount = Number(form.amount.replace(/[^0-9]/g, "")) || 0;
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
 
+  // 서버 projectId 는 정수 또는 null 만 받는다. 빈 문자열을 보내면 422
+  const toProjectId = (id?: string) => (id && /^\d+$/.test(id) ? Number(id) : null);
+
   const input = (): ApprovalInput => ({
     kind: form.kind === "expense" ? "비용 승인" : "인력 지원",
     type: form.kind === "expense" ? form.type : Object.entries(form.staff).filter(([, n]) => n > 0).map(([r, n]) => `${r} ${n}명`).join(", "),
@@ -129,6 +133,7 @@ function NewRequest() {
     amount: form.kind === "expense" ? amount : 0,
     useDate: form.useDate,
     project: form.project,
+    projectId: toProjectId(projects.find((p) => p.name === form.project)?.id),
     reason: form.reason.trim(),
     files: form.files.map((f) => f.id),
     staff: Object.fromEntries(Object.entries(form.staff).filter(([, n]) => n > 0)),
@@ -287,7 +292,7 @@ function NewRequest() {
               </span>
               <select className="wd-input" required={form.kind === "project"} value={form.project} onChange={(e) => set("project", e.target.value)}>
                 <option value="">선택 안 함</option>
-                {[...new Set([...projects, form.project].filter(Boolean))].map((p) => (
+                {[...new Set([...projects.map((p) => p.name), form.project].filter(Boolean))].map((p) => (
                   <option key={p}>{p}</option>
                 ))}
               </select>
@@ -364,7 +369,7 @@ function NewRequest() {
                 {form.kind === "expense" && amount >= FA_LIMIT && (
                   <div style={{ paddingBottom: 0 }}>
                     <b className="wd-t11">FA · 최종 승인</b>
-                    <p className="wd-t9 wd-faint" style={{ margin: "3px 0 0" }}>30만원 이상이라 자동 추가</p>
+                    <p className="wd-t9 wd-faint" style={{ margin: "3px 0 0" }}>20만원 이상이라 자동 추가</p>
                   </div>
                 )}
               </div>
