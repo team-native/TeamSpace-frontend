@@ -1,5 +1,6 @@
 "use client";
 
+import NoticePopup from "@/components/inhouse/NoticePopup";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import PortalShell from "@/components/inhouse/PortalShell";
@@ -529,15 +530,20 @@ function TodayList({ dash, items, error, onRetry }: { dash: Dashboard | null; it
 // 홈 공지: 고정 · 필독을 먼저, 최근 5개
 function HomeNotices() {
   const [list, setList] = useState<Notice[] | null>(null);
+  const [all, setAll] = useState<Notice[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     fetchNotices("전체")
-      .then(({ items }) => setList([...items].sort((a, b) => Number(b.pinned || b.mustRead) - Number(a.pinned || a.mustRead)).slice(0, 5)))
+      .then(({ items }) => {
+        setAll(items);
+        setList([...items].sort((a, b) => Number(b.pinned || b.mustRead) - Number(a.pinned || a.mustRead)).slice(0, 5));
+      })
       .catch(() => setFailed(true));
   }, []);
 
   return (
     <section className="hd-split hd-rise" id="notices">
+      <NoticePopup notices={all} />
       <div className="hd-split-head">
         <h2>공지사항</h2>
         <p>
