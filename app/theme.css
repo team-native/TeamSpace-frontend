@@ -1026,3 +1026,37 @@ html[data-theme] .pf-my-shell>*{min-width:0}
 .wd-scope .nh-h-nav button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:10px;background:var(--t-soft);color:var(--t-ink);cursor:pointer}
 .wd-scope .nh-h-nav button:hover{background:var(--t-line)}
 .wd-scope .nh-h-nav svg{width:18px;height:18px}
+
+/* 연혁 슬라이드 */
+.wd-scope .hs{border-radius:24px;background:var(--t-card);overflow:hidden}
+.wd-scope .hs-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
+.wd-scope .hs-track::-webkit-scrollbar{display:none}
+.wd-scope .hs-slide{flex:0 0 100%;min-height:340px;display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:48px;padding:48px 56px 32px;scroll-snap-align:start;scroll-snap-stop:always}
+.wd-scope .hs-step{font-size:14px;font-weight:700;color:var(--t-cobalt);letter-spacing:.02em}
+.wd-scope .hs-step em{font-style:normal;color:var(--t-faint);font-weight:600}
+.wd-scope .hs-head h3{margin:12px 0 0;font-size:56px;line-height:1;font-weight:800;letter-spacing:-.05em;color:var(--t-ink)}
+.wd-scope .hs-items{margin:0;padding:0;list-style:none;display:grid;gap:14px;align-content:start}
+.wd-scope .hs-items li{padding:18px 20px;border-radius:16px;background:var(--t-soft)}
+.wd-scope .hs-items span{display:block;font-size:12px;font-weight:600;color:var(--t-muted)}
+.wd-scope .hs-items p{margin:6px 0 0;font-size:16px;line-height:1.6;color:var(--t-ink);word-break:keep-all}
+.wd-scope .hs-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 56px 28px}
+.wd-scope .hs-dots{display:flex;flex-wrap:wrap;gap:6px}
+.wd-scope .hs-dots button{height:32px;padding:0 12px;border:0;border-radius:99px;background:var(--t-soft);color:var(--t-faint);font-size:12px;font-weight:600;cursor:pointer;transition:background-color .2s,color .2s}
+.wd-scope .hs-dots button:hover{color:var(--t-ink)}
+.wd-scope .hs-dots button.on{background:var(--t-ink);color:var(--t-bg)}
+.wd-scope .hs-arrows{display:flex;gap:8px}
+.wd-scope .hs-arrows button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:14px;background:var(--t-soft);color:var(--t-ink);cursor:pointer}
+.wd-scope .hs-arrows button:hover:not(:disabled){background:var(--t-line)}
+.wd-scope .hs-arrows button:disabled{color:var(--t-faint);opacity:.5;cursor:default}
+.wd-scope .hs-arrows svg{width:20px;height:20px}
+@media (max-width:760px){
+  .wd-scope .hs-slide{grid-template-columns:1fr;gap:24px;min-height:0;padding:28px 20px 16px}
+  .wd-scope .hs-head h3{font-size:40px}
+  .wd-scope .hs-bar{padding:12px 20px 20px;align-items:flex-end}
+  .wd-scope .hs-dots button{height:28px;padding:0 10px}
+}
+.wd-scope .hs-track{align-items:flex-start}
+.wd-scope .hs-slide{align-content:start;min-height:220px}
+@media (min-width:1100px){.wd-scope .hs-items{grid-template-columns:repeat(2,minmax(0,1fr))}.wd-scope .hs-items li:only-child{grid-column:1/-1}}
+.wd-scope .hs-track{transition:height .35s cubic-bezier(.16,1,.3,1)}
+@media (prefers-reduced-motion:reduce){.wd-scope .hs-track{transition:none}}

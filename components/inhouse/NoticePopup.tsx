@@ -9,13 +9,13 @@ import type { Notice } from "@/lib/notices";
 const KEY = "ts-notice-popup-hide";
 const today = () => new Date().toLocaleDateString("sv-SE");
 
-// 홈 공지 팝업: 아직 확인 안 한 필독 → 없으면 고정 공지 하나. "오늘 하루 보지 않기"는 이 브라우저에만 저장
+// 홈 공지 팝업: 아직 확인 안 한 필독 → 고정 공지 → 가장 최근 공지. "오늘 하루 보지 않기"는 이 브라우저에만 저장
 export default function NoticePopup({ notices }: { notices: Notice[] | null }) {
   const [open, setOpen] = useState<Notice | null>(null);
 
   useEffect(() => {
     if (!notices?.length) return;
-    const pick = notices.find((n) => n.mustRead && !n.confirmedByMe) ?? notices.find((n) => n.pinned);
+    const pick = notices.find((n) => n.mustRead && !n.confirmedByMe) ?? notices.find((n) => n.pinned) ?? notices[0];
     if (!pick) return;
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null") as { id: string; day: string } | null;
