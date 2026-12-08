@@ -118,11 +118,14 @@ export function Confirm({
 // 화면 하단 토스트. show("문구") 로 띄우고 2초 뒤 사라짐
 export function useToast() {
   const [message, setMessage] = useState("");
+  const [error, setError] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const show = useCallback((text: string) => {
+  // error: 실패 안내는 ✓ 대신 ! 로
+  const show = useCallback((text: string, isError = false) => {
     setMessage(text);
+    setError(isError);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMessage(""), 2000);
+    timer.current = setTimeout(() => setMessage(""), isError ? 3500 : 2000);
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
   // 모달(body 로 portal) 위에도 보이도록 토스트도 body 에 붙인다
@@ -130,8 +133,8 @@ export function useToast() {
     message && typeof document !== "undefined"
       ? createPortal(
           <div className="wd-scope">
-            <div className="wd-toast" role="status">
-              <i>✓</i>
+            <div className={`wd-toast ${error ? "error" : ""}`} role={error ? "alert" : "status"}>
+              <i>{error ? "!" : "✓"}</i>
               {message}
             </div>
           </div>,

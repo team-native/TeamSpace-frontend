@@ -91,7 +91,7 @@ export default function AdminReports() {
       refreshAdminCounts();
       toast.show(pick === "반려" ? "신고를 반려했어요" : `글을 ${pick} 처리했어요`);
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "처리하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "처리하지 못했어요.", true);
       load();
     } finally {
       setSending(false);

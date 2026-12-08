@@ -88,7 +88,7 @@ export default function ProposalDetailPage() {
       const r = await recommendProposal(p.id);
       setP({ ...p, recommended: r.recommended, recommendCount: r.recommendCount ?? r.likes ?? p.recommendCount + (r.recommended ? 1 : -1) });
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "추천하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "추천하지 못했어요.", true);
     } finally {
       setRecommending(false);
     }
@@ -102,7 +102,7 @@ export default function ProposalDetailPage() {
       setP({ ...p, comments: [...p.comments, c], commentCount: p.commentCount + 1 });
       setText("");
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "댓글을 달지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "댓글을 달지 못했어요.", true);
     } finally {
       setSending(false);
     }
@@ -117,7 +117,7 @@ export default function ProposalDetailPage() {
       toast.show(answer.trim() ? "답변을 등록했어요" : `${status}(으)로 바꿨어요`);
       await load();
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "처리하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "처리하지 못했어요.", true);
     } finally {
       setManaging(false);
     }
@@ -292,7 +292,7 @@ export default function ProposalDetailPage() {
               router.replace("/inhouse/community/proposals");
             } catch (e) {
               setDeleteOpen(false);
-              toast.show(e instanceof Error ? e.message : "삭제하지 못했어요.");
+              toast.show(e instanceof Error ? e.message : "삭제하지 못했어요.", true);
             }
           }}
         />

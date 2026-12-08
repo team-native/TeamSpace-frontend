@@ -75,7 +75,7 @@ export default function AdminIncome() {
       toast.show(`'${r.project}' 수금 상태를 '${status}'(으)로 바꿨어요`);
       load();
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "상태를 바꾸지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "상태를 바꾸지 못했어요.", true);
     } finally {
       setBusy("");
     }
@@ -91,7 +91,7 @@ export default function AdminIncome() {
       setAdding(false);
       load();
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "수금을 등록하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "수금을 등록하지 못했어요.", true);
     } finally {
       setBusy("");
     }

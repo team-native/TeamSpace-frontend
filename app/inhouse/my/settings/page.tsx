@@ -82,7 +82,7 @@ export default function SettingsPage() {
         setTheme(prev);
         applyTheme(prev);
       }
-      toast.show(e instanceof Error ? e.message : "테마를 저장하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "테마를 저장하지 못했어요.", true);
     }
   };
 
@@ -103,7 +103,7 @@ export default function SettingsPage() {
       return true;
     } catch (e) {
       if (id === notiReq.current) setNoti(prev);
-      toast.show(e instanceof Error ? e.message : "알림 설정을 저장하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "알림 설정을 저장하지 못했어요.", true);
       return false;
     }
   };
@@ -116,7 +116,7 @@ export default function SettingsPage() {
       else await unsubscribePush().catch(() => {});
       if (await patchNoti({ push: v })) toast.show(v ? "브라우저 푸시를 켰어요" : "브라우저 푸시를 껐어요");
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "푸시를 켜지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "푸시를 켜지 못했어요.", true);
     } finally {
       setPushBusy(false);
     }

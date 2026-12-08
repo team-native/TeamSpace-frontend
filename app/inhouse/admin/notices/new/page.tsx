@@ -82,7 +82,7 @@ export default function AdminNoticeNew() {
         setFiles((prev) => [...prev, up]);
       }
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "파일을 올리지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "파일을 올리지 못했어요.", true);
     } finally {
       setUploading(false);
     }
@@ -302,7 +302,7 @@ export default function AdminNoticeNew() {
               router.replace("/inhouse/community/notices");
             } catch (e) {
               setDeleteOpen(false);
-              toast.show(e instanceof Error ? e.message : "삭제하지 못했어요.");
+              toast.show(e instanceof Error ? e.message : "삭제하지 못했어요.", true);
             }
           }}
         />
