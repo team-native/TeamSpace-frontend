@@ -4,7 +4,7 @@ import { toInquiry, type Inquiry } from "./inquiries";
 import { fetchPost, type PostDetail } from "./board";
 import { fetchReceipts, type ReceiptRow } from "./finance";
 import { fetchNotices, type Notice } from "./notices";
-import { DEPARTMENTS, loadLocal, saveLocal } from "./shared";
+import { DEPARTMENTS, LEAD_DEPTS, loadLocal, saveLocal } from "./shared";
 
 type Raw = Record<string, unknown>;
 type Page = { items: Raw[]; nextCursor: string | null };
@@ -305,9 +305,9 @@ export async function fetchDepartmentNames(): Promise<string[]> {
     const tree = await api<Raw>("/organization");
     const groups = ((tree.organizationChart as Raw | undefined)?.groups ?? []) as Raw[];
     const names = groups.map((g) => str(g.name)).filter(Boolean);
-    if (names.length) return names;
+    if (names.length) return [...names, ...LEAD_DEPTS.filter((d) => !names.includes(d))];
   } catch {
     // 아래 기본 목록
   }
-  return [...DEPARTMENTS];
+  return [...DEPARTMENTS, ...LEAD_DEPTS];
 }
