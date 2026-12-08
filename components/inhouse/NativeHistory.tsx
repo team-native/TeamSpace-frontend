@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { NATIVE_HISTORY } from "@/lib/history";
 import { Eyebrow } from "./ui";
 
-// Native 연혁 슬라이드. 한 장에 한 달, 처음(2026.03) → 지금. 화살표 · 점 · 스와이프 · 키보드로 넘긴다
+// Native 연혁. 처음(2026.03) → 지금 순서로 세로로 내려가며, 스크롤할 때마다 달마다 올라오고 선이 채워진다
 export default function NativeHistory({ bare = false }: { bare?: boolean }) {
   const months = [...NATIVE_HISTORY].reverse().reduce<{ month: string; items: typeof NATIVE_HISTORY }[]>((acc, e) => {
     const month = e.date.slice(0, 7);
@@ -14,34 +13,44 @@ export default function NativeHistory({ bare = false }: { bare?: boolean }) {
     else acc.push({ month, items: [e] });
     return acc;
   }, []);
-  const track = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
+  const list = useRef<HTMLOListElement>(null);
 
-  const go = (i: number) => {
-    const el = track.current;
-    if (!el) return;
-    const next = Math.max(0, Math.min(months.length - 1, i));
-    el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
-  };
-
-  // 가장 긴 달에 맞춰 늘어나지 않게, 지금 보고 있는 슬라이드 높이로 맞춘다
   useEffect(() => {
-    const el = track.current;
-    const fit = () => {
-      const slide = el?.children[index] as HTMLElement | undefined;
-      if (el && slide) el.style.height = `${slide.scrollHeight}px`;
+    const el = list.current;
+    if (!el) return;
+    const blocks = Array.from(el.querySelectorAll<HTMLElement>(".hv-month"));
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -15% 0px", threshold: 0.15 },
+    );
+    blocks.forEach((b) => io.observe(b));
+
+    // 세로선: 화면 가운데까지 내려온 만큼 채운다
+    let raf = 0;
+    const fill = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, (window.innerHeight * 0.6 - r.top) / Math.max(1, r.height)));
+      el.style.setProperty("--hv-fill", String(p));
     };
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [index]);
-
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const onScroll = () => setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(fill);
+    };
+    fill();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (
@@ -55,53 +64,24 @@ export default function NativeHistory({ bare = false }: { bare?: boolean }) {
             </div>
           </div>
         )}
-        <div className="hs" aria-roledescription="carousel">
-          <div
-            ref={track}
-            className="hs-track"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") (e.preventDefault(), go(index + 1));
-              if (e.key === "ArrowLeft") (e.preventDefault(), go(index - 1));
-            }}
-          >
-            {months.map((m, i) => (
-              <article key={m.month} className="hs-slide" aria-roledescription="slide" aria-label={`${i + 1} / ${months.length}`}>
-                <div className="hs-head">
-                  <span className="hs-step">
-                    {String(i + 1).padStart(2, "0")} <em>/ {String(months.length).padStart(2, "0")}</em>
-                  </span>
-                  <h3>{m.month}</h3>
-                </div>
-                <ul className="hs-items">
-                  {m.items.map((e) => (
-                    <li key={e.date + e.text}>
-                      <span>{e.date}</span>
-                      <p>{e.text}</p>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-          <div className="hs-bar">
-            <div className="hs-dots" role="tablist" aria-label="연혁 달 선택">
-              {months.map((m, i) => (
-                <button key={m.month} type="button" role="tab" aria-selected={i === index} aria-label={m.month} className={i === index ? "on" : ""} onClick={() => go(i)}>
-                  <span>{m.month.slice(2)}</span>
-                </button>
-              ))}
-            </div>
-            <div className="hs-arrows">
-              <button type="button" aria-label="이전" disabled={index === 0} onClick={() => go(index - 1)}>
-                <ChevronLeft aria-hidden />
-              </button>
-              <button type="button" aria-label="다음" disabled={index === months.length - 1} onClick={() => go(index + 1)}>
-                <ChevronRight aria-hidden />
-              </button>
-            </div>
-          </div>
-        </div>
+        <ol ref={list} className="hv">
+          {months.map((m) => (
+            <li key={m.month} className="hv-month">
+              <h3>
+                {m.month.slice(0, 4)}
+                <em>.{m.month.slice(5)}</em>
+              </h3>
+              <ul>
+                {m.items.map((e, j) => (
+                  <li key={e.date + e.text} style={{ ["--d" as string]: `${120 + j * 90}ms` }}>
+                    <span>{e.date}</span>
+                    <p>{e.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
