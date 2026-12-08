@@ -13,9 +13,9 @@ const EMAIL = "team.native.official@gmail.com";
 // 인하우스 모든 화면 아래 공통 푸터
 export default function PortalFooter() {
   const cols: [string, [string, string][]][] = [
-    ["인하우스", MENU],
-    ["내 공간", PROFILE_MENU.map(([label, , href]) => [label, href])],
-    ["도움", HELP],
+    ["Inhouse", MENU],
+    ["My Space", PROFILE_MENU.map(([label, , href]) => [label, href])],
+    ["Help", HELP],
   ];
 
   return (
@@ -47,7 +47,7 @@ export default function PortalFooter() {
         </nav>
       </div>
       <div className="site-footer-bottom">
-        <span>© {new Date().getFullYear()} Native · 인하우스</span>
+        <span>© {new Date().getFullYear()} Native · Inhouse</span>
         <span>구성원 전용 공간이에요. 화면 내용은 외부에 공유하지 말아 주세요.</span>
       </div>
     </footer>
