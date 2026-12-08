@@ -1100,3 +1100,10 @@ html[data-theme] .pf-my-shell>*{min-width:0}
   .wd-scope .hv-month>ul p{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){.wd-scope .hv-month h3,.wd-scope .hv-month>ul>li{opacity:1;transform:none;transition:none}.wd-scope .hv:after{transition:none}}
+/* 연혁 날짜: 큰 "3월" + 해가 바뀔 때만 연도, 항목은 일만 */
+.wd-scope .hv-month h3{font-size:48px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.wd-scope .hv-month h3 small{display:block;margin-top:10px;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--t-faint)}
+.wd-scope .hv-month h3 em{display:inline;margin:0 0 0 2px;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--t-muted)}
+.wd-scope .hv-month>ul span{display:inline-block;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--t-cobalt) 10%,transparent);font-size:13px;font-weight:700;color:var(--t-cobalt)}
+.wd-scope .hv-month>ul p{margin-top:10px}
+@media (max-width:760px){.wd-scope .hv-month h3{font-size:34px}.wd-scope .hv-month h3 em{font-size:20px}.wd-scope .hv-month h3 small{display:inline;margin-left:8px;font-size:13px}}

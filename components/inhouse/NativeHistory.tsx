@@ -4,6 +4,9 @@ import { useEffect, useRef } from "react";
 import { NATIVE_HISTORY } from "@/lib/history";
 import { Eyebrow } from "./ui";
 
+// "2026.03.03–06" → "3–6일" (달은 왼쪽에 이미 있다)
+const day = (date: string) => `${date.slice(8).split("–").map((d) => Number(d)).join("–")}일`;
+
 // Native 연혁. 처음(2026.03) → 지금 순서로 세로로 내려가며, 스크롤할 때마다 달마다 올라오고 선이 채워진다
 export default function NativeHistory({ bare = false }: { bare?: boolean }) {
   const months = [...NATIVE_HISTORY].reverse().reduce<{ month: string; items: typeof NATIVE_HISTORY }[]>((acc, e) => {
@@ -65,16 +68,17 @@ export default function NativeHistory({ bare = false }: { bare?: boolean }) {
           </div>
         )}
         <ol ref={list} className="hv">
-          {months.map((m) => (
+          {months.map((m, i) => (
             <li key={m.month} className="hv-month">
               <h3>
-                {m.month.slice(0, 4)}
-                <em>.{m.month.slice(5)}</em>
+                {Number(m.month.slice(5))}
+                <em>월</em>
+                {(i === 0 || months[i - 1].month.slice(0, 4) !== m.month.slice(0, 4)) && <small>{m.month.slice(0, 4)}</small>}
               </h3>
               <ul>
                 {m.items.map((e, j) => (
                   <li key={e.date + e.text} style={{ ["--d" as string]: `${120 + j * 90}ms` }}>
-                    <span>{e.date}</span>
+                    <span>{day(e.date)}</span>
                     <p>{e.text}</p>
                   </li>
                 ))}
