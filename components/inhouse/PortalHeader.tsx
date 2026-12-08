@@ -8,7 +8,7 @@ import { profileKey } from "@/lib/inhouse";
 import NotificationBell from "./NotificationBell";
 import ProfileAvatar from "./ProfileAvatar";
 import { PROFILE_EVENT, type Profile } from "./useProfilePhoto";
-import { isStaff, signOut, useMe } from "@/lib/session";
+import { canFinance, isStaff, signOut, useMe, type Me } from "@/lib/session";
 
 export const MENU: [string, string][] = [
   ["홈", "/inhouse"],
@@ -27,6 +27,9 @@ export const PROFILE_MENU: [string, string, string][] = [
   ["설정", "알림 · 테마 · 비밀번호", "/inhouse/my/settings"],
 ];
 // 운영진(Leader · NativeOps · FA)에게만 보이는 메뉴
+// 재무 메뉴는 FA · Admin 에게만
+export const menuFor = (me: Me | null) => MENU.filter(([, href]) => href !== "/inhouse/finance" || canFinance(me));
+
 const ADMIN_MENU: [string, string, string] = ["운영 관리", "공지 · 문의 · 신고 · 재정", "/inhouse/admin"];
 
 // 페이지마다 헤더가 새로 그려져서, 밑줄이 어디서 출발할지 모듈에 기억해 둔다
@@ -134,7 +137,7 @@ export default function PortalHeader({ member }: { member: { name: string; email
           <b>Native</b>
         </Link>
         <nav aria-label="인하우스 메뉴" ref={navRef} onMouseLeave={() => moveBar(activeLink())}>
-          {MENU.map(([label, href]) => (
+          {menuFor(me).map(([label, href]) => (
             <Link
               key={href}
               href={href}
@@ -214,7 +217,7 @@ export default function PortalHeader({ member }: { member: { name: string; email
         </div>
         {mobileOpen && (
           <nav className="pf-mobile-menu" aria-label="모바일 인하우스 메뉴">
-            {MENU.map(([label, href]) => (
+            {menuFor(me).map(([label, href]) => (
               <Link
                 key={href}
                 href={href}
