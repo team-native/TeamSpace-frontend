@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import WdPage from "@/components/inhouse/WdPage";
+import AdminShell from "@/components/inhouse/AdminShell";
 import EmptyState from "@/components/inhouse/EmptyState";
-import { Eyebrow, Modal, useToast } from "@/components/inhouse/ui";
+import { Modal, useToast } from "@/components/inhouse/ui";
 import { ApiError } from "@/lib/api";
 import {
   CONNECTION_TEXT,
@@ -129,35 +128,15 @@ export default function BankImportsPage() {
 
   if (error?.status === 403) {
     return (
-      <WdPage active="finance">
-        <div className="wd-wrap wd-pb">
-          <EmptyState
-            icon="🔒"
-            title="은행 거래는 FA · 관리자만 볼 수 있어요"
-            description="필요하면 운영진에게 요청해 주세요."
-            actionLabel="재무 현황으로"
-            onAction={() => (window.location.href = "/inhouse/finance")}
-          />
-        </div>
-      </WdPage>
+      <AdminShell title="은행 거래">
+        <EmptyState icon="🔒" title="은행 거래는 FA · Admin만 볼 수 있어요" description="필요하면 운영진에게 요청해 주세요." />
+      </AdminShell>
     );
   }
 
   return (
-    <WdPage active="finance">
-      <div className="wd-wrap wd-pb">
-        <div className="wd-crumb">
-          <Link href="/inhouse/finance">재무</Link> › <b>은행 거래</b>
-        </div>
-
-        <section className="wd-hero sm">
-          <div>
-            <Eyebrow>BANK</Eyebrow>
-            <h1>은행 거래</h1>
-            <p>연결된 계좌에서 거래를 불러와 확인하고, 재정에 반영해요.</p>
-          </div>
-        </section>
-
+    <AdminShell title="은행 거래" sub="연결된 계좌에서 거래를 불러와 확인하고, 재정에 반영해요.">
+      <div>
         <div className="wd-card bk-account">
           <div className="bk-account-main">
             <span className={`wd-badge ${account?.status === "connected" ? "green" : account?.configured ? "blue" : ""}`}>
@@ -303,6 +282,6 @@ export default function BankImportsPage() {
         </Modal>
       )}
       {toast.node}
-    </WdPage>
+    </AdminShell>
   );
 }

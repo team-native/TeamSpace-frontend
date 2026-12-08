@@ -133,7 +133,7 @@ export default function FinancePage() {
               {canWriteFinance(me?.roles) && (
                 <>
                   {" "}
-                  <Link className="ih-section-link" href="/inhouse/finance/bank" style={{ marginLeft: 8 }}>
+                  <Link className="ih-section-link" href="/inhouse/admin/bank" style={{ marginLeft: 8 }}>
                     은행 거래 <b>→</b>
                   </Link>
                 </>

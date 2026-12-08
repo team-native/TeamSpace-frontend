@@ -1135,3 +1135,18 @@ html[data-theme] .pf-my-shell>*{min-width:0}
   .wd-scope .bk-actions{flex-wrap:wrap}
   .wd-scope .bk-actions .wd-btn{flex:1}
 }
+/* 운영 관리 메뉴: 앱처럼 소통 · 구성원 · 재정으로 묶음 */
+.wd-admin .wd-toc-groups{gap:18px}
+.wd-admin .wd-toc-group{display:flex;flex-direction:column;gap:2px}
+html[data-theme] .wd-admin .wd-toc span.wd-toc-title{display:block;padding:0 12px 6px;border-radius:0;background:none;color:var(--t-faint);font-size:12px;font-weight:700;letter-spacing:.02em}
+@media (max-width:900px){
+  .wd-admin .wd-toc-groups{flex-direction:row;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .wd-admin .wd-toc-group{flex-direction:row;gap:6px;flex:none}
+  html[data-theme] .wd-admin .wd-toc span.wd-toc-title{display:none}
+  .wd-admin .wd-toc-group+.wd-toc-group{padding-left:6px;border-left:1px solid var(--t-line)}
+  .wd-admin .wd-toc a{white-space:nowrap}
+}
+html[data-theme] .wd-admin .wd-toc a{padding:10px 12px;font-size:14px;color:var(--t-muted)}
+html[data-theme] .wd-admin .wd-toc a.on{color:var(--t-ink);font-weight:700}
+html[data-theme] .wd-admin .wd-toc a b{font-size:11px}
+@media (max-width:900px){html[data-theme] .wd-admin .wd-toc a{padding:8px 12px;font-size:13px}}
