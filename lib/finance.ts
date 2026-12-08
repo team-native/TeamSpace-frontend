@@ -1,4 +1,4 @@
-// 재무: GET /finance/summary · /finance/receipts · /finance/contracts/{project}
+// 재무: GET /finance/summary · /finance/receipts · /finance/contracts/{project} · /admin/finance/settings
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, toAttachment, type Attachment } from "./api";
 import type { InhouseData, Pool, PoolId, Receipt } from "./inhouse";
@@ -28,6 +28,18 @@ function toPool(p: Raw, i: number): Pool {
   };
 }
 
+// 배당풀은 없앴다. 서버에 아직 남아 있으면 금액 · 비율을 운영풀에 더해 운영 · 적립 두 풀로 보여 준다
+export function mergeDividend<T extends { id: string; amount: number; ratio: number }>(pools: T[]): T[] {
+  const dividends = pools.filter((p) => p.id === "dividend");
+  if (!dividends.length) return pools;
+  const amount = dividends.reduce((n, p) => n + p.amount, 0);
+  const ratio = dividends.reduce((n, p) => n + p.ratio, 0);
+  const rest = pools.filter((p) => p.id !== "dividend");
+  const i = rest.findIndex((p) => p.id === "operation");
+  if (i < 0) return rest;
+  return rest.map((p, j) => (j === i ? { ...p, amount: p.amount + amount, ratio: p.ratio + ratio } : p));
+}
+
 export function toReceipt(r: Raw): Receipt & { id: string } {
   return { id: str(r.id), client: str(r.client) || "거래처 미입력", project: str(r.project), amount: num(r.amount), status: str(r.status), date: str(r.date) };
 }
@@ -48,8 +60,9 @@ export function toSummary(d: Raw): FinanceSummary {
       monthlyExpense: num(s.monthlyExpense),
       externalReceipts: num(s.externalReceipts),
       reserveBalance: num(s.reserveBalance),
+      surplus: s.surplus === undefined || s.surplus === null ? null : num(s.surplus),
     },
-    pools: (Array.isArray(d.pools) ? d.pools : []).map((p, i) => toPool(p as Raw, i)),
+    pools: mergeDividend((Array.isArray(d.pools) ? d.pools : []).map((p, i) => toPool(p as Raw, i))),
     flow: (Array.isArray(d.flow) ? d.flow : []).map((f) => {
       const o = f as Raw;
       return { month: str(o.month), income: num(o.income), expense: num(o.expense) };
@@ -188,3 +201,25 @@ export const createContract = async (project: string, input: ContractInput) =>
 
 export const updateContract = async (project: string, changes: Partial<ContractInput>) =>
   toContract(await api<Raw>(`/admin/finance/contracts/${encodeURIComponent(project)}`, { method: "PATCH", body: changes }));
+
+// 재무 설정 (FA · Admin): 운영 · 적립 풀의 지금 금액과 들어온 돈을 나눌 비율
+export type SettingsPool = Pool;
+
+export const DEFAULT_POOLS: SettingsPool[] = [
+  { id: "operation", label: "운영풀", amount: 0, ratio: 70, color: "#3182f6", note: "운영 자금" },
+  { id: "reserve", label: "적립풀", amount: 0, ratio: 30, color: "#7c5cff", note: "예비 자금" },
+];
+
+// 불러온 설정에 배당풀이 있으면 운영풀로 옮긴다. 옮긴 금액(moved)이 있으면 저장해야 서버에도 반영된다
+export async function fetchFinanceSettings(): Promise<{ pools: SettingsPool[]; moved: number | null }> {
+  const d = await api<Raw>("/admin/finance/settings");
+  const raw = (Array.isArray(d.pools) ? d.pools : []).map((p, i) => toPool(p as Raw, i));
+  if (!raw.length) return { pools: DEFAULT_POOLS, moved: null };
+  const dividend = raw.filter((p) => p.id === "dividend");
+  return { pools: mergeDividend(raw), moved: dividend.length ? dividend.reduce((n, p) => n + p.amount, 0) : null };
+}
+
+export async function saveFinanceSettings(pools: SettingsPool[]): Promise<SettingsPool[]> {
+  const d = await api<Raw>("/admin/finance/settings", { method: "PATCH", body: { pools } });
+  return (Array.isArray(d.pools) ? d.pools : []).map((p, i) => toPool(p as Raw, i));
+}

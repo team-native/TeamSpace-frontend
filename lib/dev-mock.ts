@@ -265,17 +265,20 @@ function events(month?: unknown) {
   }));
 }
 
+// 재무 설정 (GET · PATCH /admin/finance/settings). 처음엔 서버처럼 배당풀이 남아 있다
+let financePools: Raw[] = [
+  { id: "operation", label: "운영풀", amount: 4225000, ratio: 50, color: "#3182f6", note: "서버 · 구독 · 행사" },
+  { id: "reserve", label: "적립풀", amount: 2535000, ratio: 30, color: "#7c5cff", note: "다음 분기 준비금" },
+  { id: "dividend", label: "배당풀", amount: 1690000, ratio: 20, color: "#ff8a3d", note: "참여 멤버 배분" },
+];
+
 const summary = (month?: unknown) => ({
   period: "이번 달",
   month: typeof month === "string" ? month : new Date().toISOString().slice(0, 7),
   demo: false,
   lastSyncedAt: day(0, "09:00"),
-  summary: { available: 3482000, monthlyRevenue: 7500000, monthlyExpense: 2118000, externalReceipts: 8450000, reserveBalance: 2535000 },
-  pools: [
-    { id: "operation", label: "운영", amount: 4225000, ratio: 50, note: "서버 · 구독 · 행사" },
-    { id: "reserve", label: "적립", amount: 2535000, ratio: 30, note: "다음 분기 준비금" },
-    { id: "dividend", label: "배당", amount: 1690000, ratio: 20, note: "참여 멤버 배분" },
-  ],
+  summary: { available: 3482000, monthlyRevenue: 7500000, monthlyExpense: 2118000, externalReceipts: 8450000, reserveBalance: 2535000, surplus: 1364000 },
+  pools: financePools,
   flow: [-5, -4, -3, -2, -1, 0].map((n, i) => {
     const d = new Date();
     d.setMonth(d.getMonth() + n);
@@ -383,6 +386,8 @@ function read(path: string, query: Raw): unknown {
       return page(events(query.month));
     case "/finance/summary":
       return summary(query.month);
+    case "/admin/finance/settings":
+      return { pools: financePools, flow: [], notices: [] };
     case "/finance/receipts":
     case "/admin/finance/receipts":
       return page(RECEIPTS, { totals: { totalOrder: 8450000, paid: 3200000, pending: 4300000, overdue: 950000 } });
@@ -450,6 +455,10 @@ function write(path: string, method: string, input: Raw): unknown {
   if (last === "apply") return { applicationId: "dev-application", status: "접수" };
   if (path === "/uploads") return { id: `dev-upload-${Date.now()}`, filename: "첨부 파일", size: 1024 };
   if (s[1] === "permissions" || s[2] === "permissions") return { id, roles: input.canViewFinance ? ["FA"] : [], canViewFinance: !!input.canViewFinance };
+  if (path === "/admin/finance/settings") {
+    if (Array.isArray(input.pools)) financePools = input.pools as Raw[];
+    return { pools: financePools, flow: [], notices: [] };
+  }
   if (path === "/admin/docs") return { slug: input.slug || "dev-new", version: input.version };
   return { ...input, id: method === "POST" ? `dev-${Date.now()}` : id, status: input.status ?? "결재 대기" };
 }
