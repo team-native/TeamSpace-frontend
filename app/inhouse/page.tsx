@@ -253,7 +253,7 @@ function BalanceCard({ data, href }: { data: InhouseData; href: string }) {
       </div>
       <Spark flow={data.flow} />
       <div className="hd-card-foot">
-        <p className="fin-label">{mode === "available" ? "운영풀 잔액" : "운영풀 + 적립풀 (배당 예정액 제외)"}</p>
+        <p className="fin-label">{mode === "available" ? "운영풀 잔액" : "운영풀 + 적립풀"}</p>
         <strong className="fin-balance">{won.format(shown)}원</strong>
         <Link className="hd-pill" href={href}>
           재무 자세히 보기 <i aria-hidden="true"><span>→</span></i>
@@ -375,6 +375,12 @@ function FinanceStory({ data }: { data: InhouseData }) {
               </li>
             ))}
           </ul>
+          {data.summary.surplus !== null && (
+            <p className="hd-pooltotal">
+              <span>잉여금 · 운영풀에서 쓰고 남은 돈</span>
+              <b>{won.format(data.summary.surplus)}원</b>
+            </p>
+          )}
           <p className="hd-pooltotal">
             <span>합계</span>
             <b>{won.format(total)}원</b>
@@ -385,7 +391,7 @@ function FinanceStory({ data }: { data: InhouseData }) {
   );
 }
 
-const POOL_NAME: Record<string, string> = { operation: "운영풀", reserve: "적립풀", dividend: "배당풀" };
+const POOL_NAME: Record<string, string> = { operation: "운영풀", reserve: "적립풀" };
 
 // 월별 수금 선그래프: 서버가 준 값만 그린다. 마우스를 올리면 그달의 지출도 함께 보여준다
 function FlowChart({ flow }: { flow: InhouseData["flow"] }) {
