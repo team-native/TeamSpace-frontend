@@ -6,7 +6,7 @@ import PortalHeader from "@/components/inhouse/PortalHeader";
 import PortalFooter from "@/components/inhouse/PortalFooter";
 import { poolColor, won, type InhouseData, type Receipt } from "@/lib/inhouse";
 import ReceiptDetailModal from "@/components/inhouse/ReceiptDetailModal";
-import { RECEIPT_TONE, useFinanceSummary } from "@/lib/finance";
+import { RECEIPT_TONE, canWriteFinance, useFinanceSummary } from "@/lib/finance";
 import { useMe } from "@/lib/session";
 
 // "2026-10" → "10월"
@@ -128,7 +128,17 @@ export default function FinancePage() {
               <span>이번 달</span>
               <h2>돈의 흐름을 요약했어요</h2>
             </div>
-            <p>{syncedText(data.lastSyncedAt)}</p>
+            <p>
+              {syncedText(data.lastSyncedAt)}
+              {canWriteFinance(me?.roles) && (
+                <>
+                  {" "}
+                  <Link className="ih-section-link" href="/inhouse/admin/bank" style={{ marginLeft: 8 }}>
+                    은행 거래 <b>→</b>
+                  </Link>
+                </>
+              )}
+            </p>
           </Reveal>
           <div className="ih-summary-grid">
             <Reveal className="ih-balance-card" delay={0}>

@@ -12,16 +12,36 @@ import "@/app/admin.css";
 
 type Counts = { inquiries?: number; reports?: number; income?: number; signups?: number };
 
-const NAV: [string, string, (keyof Counts)?][] = [
-  ["대시보드", "/inhouse/admin"],
-  ["가입 요청", "/inhouse/admin/signups", "signups"],
-  ["공지 관리", "/inhouse/admin/notices/new"],
-  ["일정 관리", "/inhouse/admin/events/new"],
-  ["문서 개정", "/inhouse/admin/documents/new"],
-  ["문의 답변", "/inhouse/admin/inquiries", "inquiries"],
-  ["신고 처리", "/inhouse/admin/reports", "reports"],
-  ["멤버 권한", "/inhouse/admin/members"],
-  ["수주 · 입금", "/inhouse/admin/income", "income"],
+// 앱 "운영 관리"처럼 묶고, 역할마다 할 수 있는 메뉴만 보여 준다
+type Role = "Admin" | "Leader" | "FA";
+type NavItem = [label: string, href: string, roles: Role[], count?: keyof Counts];
+const ALL: Role[] = ["Admin", "Leader", "FA"];
+const NAV: [group: string, items: NavItem[]][] = [
+  ["", [["대시보드", "/inhouse/admin", ALL]]],
+  [
+    "소통",
+    [
+      ["공지 쓰기", "/inhouse/admin/notices/new", ALL],
+      ["문의 받은함", "/inhouse/admin/inquiries", ALL, "inquiries"],
+      ["신고 관리", "/inhouse/admin/reports", ["Admin"], "reports"],
+      ["일정 등록", "/inhouse/admin/events/new", ["Admin"]],
+      ["문서 개정", "/inhouse/admin/documents/new", ["Admin"]],
+    ],
+  ],
+  [
+    "구성원",
+    [
+      ["가입 요청", "/inhouse/admin/signups", ["Admin"], "signups"],
+      ["멤버 · 권한", "/inhouse/admin/members", ["Admin"]],
+    ],
+  ],
+  [
+    "재정",
+    [
+      ["수주 · 입금", "/inhouse/admin/income", ["Admin", "FA"], "income"],
+      ["은행 거래", "/inhouse/admin/bank", ["Admin", "FA"]],
+    ],
+  ],
 ];
 
 // 메뉴 숫자는 화면을 옮겨 다녀도 한 번만 불러온다. 처리하고 나면 refreshAdminCounts 로 다시
@@ -81,20 +101,29 @@ export default function AdminShell({ title, sub, right, children }: { title: str
             <span className="wd-badge dark">ADMIN</span>
             <b className="wd-t12">운영 관리</b>
           </div>
-          <nav className="wd-toc" aria-label="운영 관리 메뉴">
-            {NAV.map(([label, href, key]) => {
-              const count = key ? counts[key] : undefined;
-              const on = href === "/inhouse/admin" ? pathname === href : pathname.startsWith(section(href));
+          <nav className="wd-toc wd-toc-groups" aria-label="운영 관리 메뉴">
+            {NAV.map(([group, items]) => {
+              const mine = items.filter(([, , roles]) => roles.some((r) => me?.roles.includes(r)));
+              if (!mine.length) return null;
               return (
-                <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
-                  {label}
-                  {!!count && <b>{count}</b>}
-                </Link>
+                <div key={group || "home"} className="wd-toc-group">
+                  {group && <span className="wd-toc-title">{group}</span>}
+                  {mine.map(([label, href, , key]) => {
+                    const count = key ? counts[key] : undefined;
+                    const on = href === "/inhouse/admin" ? pathname === href : pathname.startsWith(section(href));
+                    return (
+                      <Link key={href} href={href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
+                        {label}
+                        {!!count && <b>{count}</b>}
+                      </Link>
+                    );
+                  })}
+                </div>
               );
             })}
           </nav>
           <p className="wd-t9 wd-faint" style={{ padding: "22px 12px 0", lineHeight: 1.6 }}>
-            Admin · Leader · FA 역할이 있는 사람만 보여요.
+            역할에 맞는 메뉴만 보여요. Leader는 공지 · 문의, FA는 재정까지 볼 수 있어요.
           </p>
         </aside>
         <main>
