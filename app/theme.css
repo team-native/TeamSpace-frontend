@@ -1155,44 +1155,40 @@ html[data-theme] .wd-admin .wd-toc a b{font-size:11px}
 .wd-scope .bk-row .bk-main{flex:1}
 @media (max-width:640px){.wd-scope .bk-row{flex-wrap:wrap}.wd-scope .bk-row .bk-main{flex-basis:100%}.wd-scope .bk-row strong{flex:1}.wd-scope .bk-row .bk-actions .wd-btn{flex:none}}
 .wd-toast.error i{background:var(--t-red)}
-/* 조직도: 사이트 카드 스타일 */
-.wd-scope .oc{display:grid;gap:20px}
-.wd-scope .oc button{font:inherit;cursor:pointer}
-.wd-scope .oc-founder{display:flex;align-items:center;gap:20px;padding:28px;border:0;border-radius:24px;background:var(--t-card);color:var(--t-ink);text-align:left;transition:transform .2s}
-.wd-scope .oc-founder:hover{transform:translateY(-2px)}
-.wd-scope .oc-founder div{display:grid;gap:4px}
-.wd-scope .oc-founder small,.wd-scope .oc-seat small{font-size:13px;font-weight:700;color:var(--t-cobalt)}
-.wd-scope .oc-founder b{font-size:24px;font-weight:800;letter-spacing:-.03em}
-.wd-scope .oc-founder span{font-size:14px;color:var(--t-muted)}
-.wd-scope .oc-sec{padding:28px;border-radius:24px;background:var(--t-card)}
-.wd-scope .oc-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.wd-scope .oc-head h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--t-ink)}
-.wd-scope .oc-head h4{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--t-ink)}
-.wd-scope .oc-head span{font-size:14px;color:var(--t-faint)}
-.wd-scope .oc-head.sub{margin:32px 0 14px}
-.wd-scope .oc-seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.wd-scope .oc-seat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:20px;border:0;border-radius:18px;background:var(--t-soft);color:var(--t-ink);text-align:left;transition:background-color .15s}
-.wd-scope .oc-seat:hover{background:var(--t-line)}
-.wd-scope .oc-seat small{margin-top:12px}
-.wd-scope .oc-seat b{font-size:17px;font-weight:700;letter-spacing:-.02em}
-.wd-scope .oc-majors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
-.wd-scope .oc-major{padding:16px;border-radius:18px;background:var(--t-soft)}
-.wd-scope .oc-major-top{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
-.wd-scope .oc-major-top b{font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--t-ink)}
-.wd-scope .oc-major-top span{font-size:13px;color:var(--t-faint)}
-.wd-scope .oc-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:12px;background:none;color:var(--t-ink);text-align:left;font-size:15px;transition:background-color .15s}
-.wd-scope .oc-row:hover{background:var(--t-card)}
-.wd-scope .oc-row.lead{margin-bottom:4px;background:var(--t-card);font-weight:700}
-.wd-scope .oc-row em{margin-left:auto;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--t-cobalt) 12%,transparent);color:var(--t-cobalt);font-size:12px;font-style:normal;font-weight:700}
-.wd-scope .oc-pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:stretch}
-.wd-scope .oc-lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
-.wd-scope .oc-list{padding:8px;border-radius:18px;background:var(--t-soft)}
-.wd-scope .oc-pair .oc-sec>.oc-seat{width:100%}
-@media (max-width:1000px){.wd-scope .oc-seats,.wd-scope .oc-majors{grid-template-columns:repeat(2,minmax(0,1fr))}.wd-scope .oc-pair{grid-template-columns:1fr}}
-@media (max-width:560px){
-  .wd-scope .oc-sec,.wd-scope .oc-founder{padding:20px;border-radius:20px}
-  .wd-scope .oc-majors,.wd-scope .oc-lab{grid-template-columns:1fr}
-  .wd-scope .oc-seats{gap:8px}
-  .wd-scope .oc-seat{padding:16px}
-  .wd-scope .oc-founder b{font-size:20px}
-}
+/* 조직도: 캡슐 노드 트리 */
+.wd-scope .ot-wrap{padding:40px 24px 48px;border-radius:28px;background:var(--t-card);overflow-x:auto;scrollbar-width:thin}
+.wd-scope .ot{width:max-content;min-width:100%;--ot-line:color-mix(in srgb,var(--t-ink) 22%,transparent)}
+.wd-scope .ot ul{position:relative;display:flex;justify-content:center;margin:0;padding:28px 0 0;list-style:none}
+.wd-scope .ot>ul{padding-top:0}
+.wd-scope .ot li{position:relative;display:flex;flex-direction:column;align-items:center;padding:28px 6px 0}
+.wd-scope .ot>ul>li{padding-top:0}
+/* 형제끼리 잇는 가로선과 내려오는 세로선 */
+.wd-scope .ot li:before,.wd-scope .ot li:after{content:"";position:absolute;top:0;right:50%;width:50%;height:28px;border-top:1.5px solid var(--ot-line)}
+.wd-scope .ot li:after{right:auto;left:50%;border-left:1.5px solid var(--ot-line)}
+.wd-scope .ot li:only-child:before,.wd-scope .ot li:only-child:after,.wd-scope .ot>ul>li:before,.wd-scope .ot>ul>li:after{display:none}
+.wd-scope .ot li:only-child{padding-top:0}
+.wd-scope .ot li:first-child:before,.wd-scope .ot li:last-child:after{border:0}
+.wd-scope .ot li:last-child:before{border-right:1.5px solid var(--ot-line);border-radius:0 12px 0 0}
+.wd-scope .ot li:first-child:after{border-radius:12px 0 0 0}
+/* 부모 노드에서 내려오는 선 */
+.wd-scope .ot li>ul:before{content:"";position:absolute;top:0;left:50%;height:28px;border-left:1.5px solid var(--ot-line)}
+.wd-scope .ot li:only-child>.ot-node{margin-top:0}
+/* 캡슐 노드 */
+.wd-scope .ot-node{position:relative;display:flex;flex-direction:column;align-items:center;width:124px;padding:14px 10px 18px;border:1.5px solid var(--t-line);border-radius:999px;background:var(--t-card);text-align:center}
+.wd-scope .ot-av{display:grid;place-items:center;padding:3px;border:0;border-radius:99px;background:var(--t-card);box-shadow:0 8px 20px #0b0d121f,0 1px 3px #0b0d1214;cursor:pointer;transition:transform .2s}
+.wd-scope .ot-av:hover{transform:translateY(-2px)}
+.wd-scope .ot-node small{margin-top:14px;font-size:12px;font-weight:700;color:var(--t-cobalt);letter-spacing:.01em}
+.wd-scope .ot-name{margin-top:2px;padding:0;border:0;background:none;color:var(--t-ink);font:inherit;font-size:16px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+.wd-scope .ot-name:hover{text-decoration:underline;text-underline-offset:3px}
+.wd-scope .ot-members{display:flex!important;flex-direction:column;gap:0;margin:10px 0 0!important;padding:10px 0 0!important;border-top:1px solid var(--t-line);width:78%}
+.wd-scope .ot-members:before{display:none}
+.wd-scope .ot-members li{padding:0!important}
+.wd-scope .ot-members li:before,.wd-scope .ot-members li:after{display:none}
+.wd-scope .ot-members button{padding:3px 0;border:0;background:none;color:var(--t-muted);font:inherit;font-size:13px;cursor:pointer}
+.wd-scope .ot-members button:hover{color:var(--t-ink)}
+.wd-scope .ot-node.group{width:auto;min-width:124px;padding:12px 20px 12px 12px;flex-direction:row;gap:10px;border-color:transparent;background:var(--t-ink);color:var(--t-bg)}
+.wd-scope .ot-node.group b{font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.wd-scope .ot-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:99px;background:color-mix(in srgb,var(--t-bg) 16%,transparent);font-size:11px;font-weight:800}
+@media (max-width:760px){.wd-scope .ot-wrap{margin:0 -16px;padding:28px 16px 32px;border-radius:0}}
+.wd-scope .ot-hint{display:none;position:sticky;left:0;margin:-12px 0 16px;font-size:13px;color:var(--t-faint);text-align:center}
+@media (max-width:760px){.wd-scope .ot-hint{display:block}}
