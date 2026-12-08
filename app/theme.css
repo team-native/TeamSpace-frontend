@@ -1107,3 +1107,31 @@ html[data-theme] .pf-my-shell>*{min-width:0}
 .wd-scope .hv-month>ul span{display:inline-block;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--t-cobalt) 10%,transparent);font-size:13px;font-weight:700;color:var(--t-cobalt)}
 .wd-scope .hv-month>ul p{margin-top:10px}
 @media (max-width:760px){.wd-scope .hv-month h3{font-size:34px}.wd-scope .hv-month h3 em{font-size:20px}.wd-scope .hv-month h3 small{display:inline;margin-left:8px;font-size:13px}}
+/* 은행 거래 */
+.wd-scope .bk-account{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 28px!important;border-radius:20px}
+.wd-scope .bk-account-main{display:grid;gap:6px;min-width:0;justify-items:start}
+.wd-scope .bk-account-main b{font-size:18px;letter-spacing:-.02em;color:var(--t-ink)}
+.wd-scope .bk-account-main small{font-size:13px;color:var(--t-muted)}
+.wd-scope .bk-warn{color:var(--t-red)!important;font-weight:600}
+.wd-scope .bk-commit{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wd-scope .bk-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.wd-scope .bk-list>li{padding:18px 22px!important;border-radius:18px}
+.wd-scope .bk-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.wd-scope .bk-main{min-width:0;display:grid;gap:6px}
+.wd-scope .bk-top{display:flex;align-items:center;gap:8px;min-width:0}
+.wd-scope .bk-top b{font-size:16px;color:var(--t-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd-scope .bk-main small{font-size:13px;color:var(--t-muted)}
+.wd-scope .bk-row strong{flex:none;font-size:18px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wd-scope .bk-in{color:var(--t-cobalt)}
+.wd-scope .bk-out{color:var(--t-ink)}
+.wd-scope .bk-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--t-line)}
+.wd-scope .bk-pick{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.wd-scope .bk-pick button{width:100%;padding:14px 16px;border:0;border-radius:12px;background:var(--t-soft);color:var(--t-ink);font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.wd-scope .bk-pick button:hover,.wd-scope .bk-pick button.on{background:var(--t-ink);color:var(--t-bg)}
+@media (max-width:640px){
+  .wd-scope .bk-account{flex-direction:column;align-items:stretch;padding:20px!important}
+  .wd-scope .bk-list>li{padding:16px!important}
+  .wd-scope .bk-row strong{font-size:16px}
+  .wd-scope .bk-actions{flex-wrap:wrap}
+  .wd-scope .bk-actions .wd-btn{flex:1}
+}

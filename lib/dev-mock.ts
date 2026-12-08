@@ -386,6 +386,16 @@ function read(path: string, query: Raw): unknown {
     case "/finance/receipts":
     case "/admin/finance/receipts":
       return page(RECEIPTS, { totals: { totalOrder: 8450000, paid: 3200000, pending: 4300000, overdue: 950000 } });
+    case "/finance/bank-accounts":
+      return { configured: true, connectionStatus: "connected", alias: "Native 운영 계좌", accountNumber: "******1234", lastSyncedAt: day(0, "09:20"), thisMonth: { inboundCount: 3, outboundCount: 2 }, consecutiveFailures: 0 };
+    case "/finance/bank-imports":
+      return page([
+        { rowId: "b1", date: day(0, "09:12"), counterparty: "A스튜디오", amount: 3200000, direction: "입금", matchedProject: "A스튜디오 리뉴얼", status: "자동 매칭" },
+        { rowId: "b2", date: day(-1, "14:30"), counterparty: "이음산업건설", amount: 1500000, direction: "입금", matchedProject: null, status: "확인 필요" },
+        { rowId: "b3", date: day(-1, "10:02"), counterparty: "AWS", amount: 54000, direction: "출금", matchedProject: null, status: "확인 필요" },
+        { rowId: "b4", date: day(-2, "18:40"), counterparty: "Figma", amount: 22000, direction: "출금", matchedProject: null, status: "확인 완료" },
+        { rowId: "b5", date: day(-6, "11:00"), counterparty: "B커머스", amount: 950000, direction: "입금", matchedProject: "B커머스 앱", status: "이미 반영됨", committedAt: day(-5, "10:00"), committedBy: "최하은" },
+      ]);
     case "/notifications":
       return page(NOTIFICATIONS, { unreadCount: 2 });
     case "/push/vapid-public-key":
