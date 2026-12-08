@@ -1,15 +1,57 @@
 "use client";
 
-import { useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { NATIVE_HISTORY } from "@/lib/history";
 import { Eyebrow } from "./ui";
 
-// Native 연혁 가로 타임라인. 처음(왼쪽) → 최근(오른쪽), 달이 바뀌는 첫 항목에만 월 표시
+// Native 연혁. 처음(2026.03) → 지금 순서로 세로로 내려가며, 스크롤할 때마다 달마다 올라오고 선이 채워진다
 export default function NativeHistory({ bare = false }: { bare?: boolean }) {
-  const items = [...NATIVE_HISTORY].reverse();
-  const rail = useRef<HTMLOListElement>(null);
-  const move = (d: number) => rail.current?.scrollBy({ left: d * 480, behavior: "smooth" });
+  const months = [...NATIVE_HISTORY].reverse().reduce<{ month: string; items: typeof NATIVE_HISTORY }[]>((acc, e) => {
+    const month = e.date.slice(0, 7);
+    const last = acc[acc.length - 1];
+    if (last?.month === month) last.items.push(e);
+    else acc.push({ month, items: [e] });
+    return acc;
+  }, []);
+  const list = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const blocks = Array.from(el.querySelectorAll<HTMLElement>(".hv-month"));
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -15% 0px", threshold: 0.15 },
+    );
+    blocks.forEach((b) => io.observe(b));
+
+    // 세로선: 화면 가운데까지 내려온 만큼 채운다
+    let raf = 0;
+    const fill = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, (window.innerHeight * 0.6 - r.top) / Math.max(1, r.height)));
+      el.style.setProperty("--hv-fill", String(p));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(fill);
+    };
+    fill();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   return (
     <section className={bare ? "wd-scope" : "wd-scope np-team-finder"} aria-labelledby={bare ? undefined : "native-history-title"} aria-label={bare ? "Native 연혁" : undefined}>
@@ -22,33 +64,24 @@ export default function NativeHistory({ bare = false }: { bare?: boolean }) {
             </div>
           </div>
         )}
-        <div className={bare ? "wd-card nh-h-wrap" : "nh-h-wrap"}>
-          <div className="nh-h-nav">
-            <span>처음부터 지금까지, 옆으로 넘겨 보세요</span>
-            <div>
-              <button type="button" aria-label="이전" onClick={() => move(-1)}>
-                <ChevronLeft aria-hidden />
-              </button>
-              <button type="button" aria-label="다음" onClick={() => move(1)}>
-                <ChevronRight aria-hidden />
-              </button>
-            </div>
-          </div>
-          <ol ref={rail} className="nh-h" tabIndex={0} aria-label="연혁 (가로로 넘겨 보기)">
-            {items.map((e, i) => {
-              const month = e.date.slice(0, 7);
-              const first = i === 0 || items[i - 1].date.slice(0, 7) !== month;
-              return (
-                <li key={e.date + e.text} className="nh-h-item">
-                  <span className="nh-h-month">{first ? month : ""}</span>
-                  <span aria-hidden className="nh-h-dot" />
-                  <span className="nh-h-date">{e.date}</span>
-                  <p className="nh-h-text">{e.text}</p>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        <ol ref={list} className="hv">
+          {months.map((m) => (
+            <li key={m.month} className="hv-month">
+              <h3>
+                {m.month.slice(0, 4)}
+                <em>.{m.month.slice(5)}</em>
+              </h3>
+              <ul>
+                {m.items.map((e, j) => (
+                  <li key={e.date + e.text} style={{ ["--d" as string]: `${120 + j * 90}ms` }}>
+                    <span>{e.date}</span>
+                    <p>{e.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
