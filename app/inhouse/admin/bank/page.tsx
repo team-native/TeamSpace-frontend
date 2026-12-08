@@ -3,15 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import AdminShell from "@/components/inhouse/AdminShell";
 import EmptyState from "@/components/inhouse/EmptyState";
-import { Modal, useToast } from "@/components/inhouse/ui";
+import { useToast } from "@/components/inhouse/ui";
 import { ApiError } from "@/lib/api";
 import {
   CONNECTION_TEXT,
-  canConfirm,
   commitBankImports,
   fetchBankAccount,
   fetchBankImports,
-  fetchLinkableProjects,
   isOpen,
   reviewBankImport,
   syncBank,
@@ -44,8 +42,6 @@ export default function BankImportsPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [committing, setCommitting] = useState(false);
-  const [linking, setLinking] = useState<BankImport | null>(null);
-  const [projects, setProjects] = useState<string[] | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -67,24 +63,13 @@ export default function BankImportsPage() {
   const confirmed = all.filter((b) => b.status === "확인 완료");
   const sum = (d: "입금" | "출금") => confirmed.filter((b) => b.direction === d).reduce((n, b) => n + b.amount, 0);
 
-  const review = async (b: BankImport, action: "confirm" | "unconfirm" | "exclude" | { link: string }) => {
+  const review = async (b: BankImport, action: "confirm" | "unconfirm") => {
     if (busy) return;
     setBusy(b.id);
     try {
-      const r = await reviewBankImport(
-        b.id,
-        action === "confirm" ? { confirm: true } : action === "exclude" ? { exclude: true } : typeof action === "object" ? { matchedProject: action.link } : {},
-      );
+      const r = await reviewBankImport(b.id, action === "confirm" ? { confirm: true } : {});
       setRows((prev) => prev?.map((x) => (x.id === b.id ? { ...x, status: r.status || x.status, matchedProject: r.matchedProject || x.matchedProject } : x)) ?? prev);
-      toast.show(
-        action === "confirm"
-          ? "확인했어요. 반영 대기로 옮겼어요"
-          : action === "unconfirm"
-            ? "확인을 취소했어요"
-            : action === "exclude"
-              ? "반영 대상에서 제외했어요"
-              : `${action.link}에 연결했어요. 확인을 눌러 주세요`,
-      );
+      toast.show(action === "confirm" ? "확인했어요. 반영 대기로 옮겼어요" : "확인을 취소했어요");
     } catch (e) {
       toast.show(e instanceof Error ? e.message : "처리하지 못했어요.");
     } finally {
@@ -121,10 +106,6 @@ export default function BankImportsPage() {
     }
   };
 
-  const openLink = (b: BankImport) => {
-    setLinking(b);
-    if (!projects) fetchLinkableProjects().then(setProjects, () => setProjects([]));
-  };
 
   if (error?.status === 403) {
     return (
@@ -211,31 +192,21 @@ export default function BankImportsPage() {
                     {b.direction === "입금" ? "+" : "-"}
                     {won(b.amount)}
                   </strong>
-                </div>
-                {(isOpen(b) || b.status === "확인 완료") && (
-                  <div className="bk-actions">
-                    {isOpen(b) && b.direction === "입금" && (
-                      <button type="button" className="wd-btn line sm" disabled={busy === b.id} onClick={() => openLink(b)}>
-                        {b.matchedProject ? "계약 바꾸기" : "계약 연결"}
-                      </button>
-                    )}
-                    {isOpen(b) && (
-                      <>
-                        <button type="button" className="wd-btn line sm" disabled={busy === b.id} onClick={() => review(b, "exclude")}>
-                          제외
-                        </button>
-                        <button type="button" className="wd-btn sm" disabled={busy === b.id || !canConfirm(b)} onClick={() => review(b, "confirm")}>
+                  {(isOpen(b) || b.status === "확인 완료") && (
+                    <div className="bk-actions">
+                      {isOpen(b) && (
+                        <button type="button" className="wd-btn sm" disabled={busy === b.id} onClick={() => review(b, "confirm")}>
                           확인
                         </button>
-                      </>
-                    )}
-                    {b.status === "확인 완료" && (
-                      <button type="button" className="wd-btn line sm" disabled={busy === b.id} onClick={() => review(b, "unconfirm")}>
-                        확인 취소
-                      </button>
-                    )}
-                  </div>
-                )}
+                      )}
+                      {b.status === "확인 완료" && (
+                        <button type="button" className="wd-btn line sm" disabled={busy === b.id} onClick={() => review(b, "unconfirm")}>
+                          확인 취소
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -248,39 +219,6 @@ export default function BankImportsPage() {
         )}
       </div>
 
-      {linking && (
-        <Modal
-          eyebrow="계약 연결"
-          title={`${linking.counterparty || "상대 없음"} +${won(linking.amount)}`}
-          sub="이 입금이 들어온 수주 계약을 골라 주세요"
-          size="sm"
-          onClose={() => setLinking(null)}
-        >
-          {!projects ? (
-            <p className="wd-t11 wd-faint">계약 목록을 불러오는 중이에요…</p>
-          ) : projects.length === 0 ? (
-            <p className="wd-t11 wd-faint">연결할 수주 계약이 없어요. 수금 내역에 먼저 등록해 주세요.</p>
-          ) : (
-            <ul className="bk-pick">
-              {projects.map((p) => (
-                <li key={p}>
-                  <button
-                    type="button"
-                    className={linking.matchedProject === p ? "on" : ""}
-                    onClick={() => {
-                      const b = linking;
-                      setLinking(null);
-                      review(b, { link: p });
-                    }}
-                  >
-                    {p}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Modal>
-      )}
       {toast.node}
     </AdminShell>
   );

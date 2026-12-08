@@ -1,6 +1,5 @@
 // 은행 연동 (FA · Admin): 계좌 상태 · 새 거래 불러오기 · 확인/제외 · 재정 반영. iOS BankImport 와 같은 흐름
 import { api } from "./api";
-import { fetchReceipts } from "./finance";
 
 type Raw = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : v === undefined || v === null ? "" : String(v));
@@ -20,8 +19,6 @@ export type BankImport = {
 };
 
 export const isOpen = (b: BankImport) => b.status === "확인 필요" || b.status === "자동 매칭";
-// 입금은 연결된 수주 계약이 있어야 확인할 수 있다. 출금은 바로 확인
-export const canConfirm = (b: BankImport) => isOpen(b) && (b.direction === "출금" || !!b.matchedProject);
 
 const toImport = (r: Raw): BankImport => ({
   id: str(r.rowId ?? r.id),
@@ -40,7 +37,7 @@ export async function fetchBankImports() {
   return page.items.map(toImport);
 }
 
-// action: 확인 · 확인 취소 · 제외 · 계약 연결
+// 확인 { confirm: true } · 확인 취소 {}
 export async function reviewBankImport(id: string, body: { confirm?: boolean; exclude?: boolean; matchedProject?: string }) {
   const r = await api<Raw>(`/finance/bank-imports/${encodeURIComponent(id)}`, {
     method: "PATCH",
@@ -90,11 +87,4 @@ export const CONNECTION_TEXT: Record<string, string> = {
 export async function syncBank() {
   const r = await api<Raw>("/finance/bank-syncs", { method: "POST" });
   return { fetched: num(r.fetchedCount), imported: num(r.importedCount) };
-}
-
-// 입금을 연결할 수주 계약: 올해 · 작년 수금 내역의 프로젝트 이름 (최근 순)
-export async function fetchLinkableProjects() {
-  const y = new Date().getFullYear();
-  const { rows } = await fetchReceipts(`${y - 1}-01-01`, `${y}-12-31`);
-  return [...new Set([...rows].sort((a, b) => b.date.localeCompare(a.date)).map((r) => r.project).filter(Boolean))];
 }
