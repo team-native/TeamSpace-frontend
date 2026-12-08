@@ -1154,3 +1154,4 @@ html[data-theme] .wd-admin .wd-toc a b{font-size:11px}
 .wd-scope .bk-row .bk-actions{flex:none;margin:0;padding:0;border:0}
 .wd-scope .bk-row .bk-main{flex:1}
 @media (max-width:640px){.wd-scope .bk-row{flex-wrap:wrap}.wd-scope .bk-row .bk-main{flex-basis:100%}.wd-scope .bk-row strong{flex:1}.wd-scope .bk-row .bk-actions .wd-btn{flex:none}}
+.wd-toast.error i{background:var(--t-red)}

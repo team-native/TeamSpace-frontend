@@ -60,7 +60,7 @@ export default function ProjectPage() {
         setApplyFor(null);
         toast.show("이미 참여 신청한 프로젝트예요");
       } else {
-        toast.show(e instanceof Error ? e.message : "신청하지 못했어요.");
+        toast.show(e instanceof Error ? e.message : "신청하지 못했어요.", true);
       }
     } finally {
       setSending(false);

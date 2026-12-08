@@ -99,7 +99,7 @@ function Write() {
       setUploading((n) => n + 1);
       uploadFile(f)
         .then((a) => setImages((xs) => (xs.length < MAX_IMAGES ? [...xs, a] : xs)))
-        .catch((e) => toast.show(e instanceof Error ? e.message : "사진을 올리지 못했어요."))
+        .catch((e) => toast.show(e instanceof Error ? e.message : "사진을 올리지 못했어요.", true))
         .finally(() => setUploading((n) => n - 1));
     }
   };

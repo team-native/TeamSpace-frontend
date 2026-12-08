@@ -253,7 +253,7 @@ export default function AdminEventEdit() {
               router.replace("/inhouse/my/calendar");
             } catch (e) {
               setDeleteOpen(false);
-              toast.show(e instanceof Error ? e.message : "삭제하지 못했어요.");
+              toast.show(e instanceof Error ? e.message : "삭제하지 못했어요.", true);
             }
           }}
         />

@@ -66,7 +66,7 @@ export default function AdminInquiries() {
       refreshAdminCounts();
       toast.show(`상태를 '${s}'(으)로 바꿨어요`);
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "상태를 바꾸지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "상태를 바꾸지 못했어요.", true);
     } finally {
       setBusy(false);
     }
@@ -83,7 +83,7 @@ export default function AdminInquiries() {
       refreshAdminCounts();
       toast.show("답변을 보냈어요");
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "답변을 보내지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "답변을 보내지 못했어요.", true);
     } finally {
       setBusy(false);
     }
@@ -99,7 +99,7 @@ export default function AdminInquiries() {
       setReply("");
       toast.show("메시지를 보냈어요");
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "메시지를 보내지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "메시지를 보내지 못했어요.", true);
     } finally {
       setBusy(false);
     }

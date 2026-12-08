@@ -74,7 +74,7 @@ export default function AdminSignups() {
       toast.show(`${r.name || r.email}님 가입을 승인했어요`);
       setConfirm(null);
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "승인하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "승인하지 못했어요.", true);
     } finally {
       setBusy(false);
     }
