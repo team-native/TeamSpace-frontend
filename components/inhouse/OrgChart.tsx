@@ -1,106 +1,92 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ORG_CHART } from "@/lib/org-chart";
 import type { OrgMember } from "@/lib/organization";
 import { Av } from "./ui";
 
-// 조직도: 사이트 카드 스타일로 Founder · Native Ops(리드 · 전공리더) · Native Lab · FA 를 차례로
+// 조직도: Founder → Native Ops · Native Lab · FA → 리드 → 전공리더. 캡슐 노드를 선으로 잇는 트리
+type Node = { key: string; title: string; name?: string; group?: boolean; members?: string[]; children?: Node[] };
+
+function buildTree(): Node {
+  const { founder, ops, lab, fa } = ORG_CHART;
+  const majors: Node[] = ops.majors.map((t) => ({ key: `m-${t.major}`, title: t.major, name: t.lead, members: t.members }));
+  return {
+    key: "founder",
+    title: founder.title,
+    name: founder.name,
+    children: [
+      {
+        key: "ops",
+        title: ops.name,
+        group: true,
+        children: ops.leads.map((s) => ({ key: `ops-${s.title}`, title: s.title, name: s.name, children: s.title === "Study Leader" ? majors : undefined })),
+      },
+      { key: "lab", title: lab.name, group: true, children: [{ key: "lab-lead", title: lab.lead.title, name: lab.lead.name, members: lab.members }] },
+      { key: "fa", title: fa.title, name: fa.name },
+    ],
+  };
+}
+
 export default function OrgChart({ people, onOpen }: { people: OrgMember[]; onOpen: (m: OrgMember) => void }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  // 화면이 좁으면 가운데(Founder)부터 보이게
+  useEffect(() => {
+    const el = wrap.current;
+    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, []);
   const find = (name: string) => people.find((p) => p.name === name);
-  const click = (name: string) => {
-    const m = find(name);
+  const click = (name?: string) => {
+    const m = name ? find(name) : undefined;
     if (m) onOpen(m);
   };
 
-  // 역할이 있는 사람: 큰 아바타 + 역할 + 이름 카드
-  const Seat = ({ title, name, note }: { title: string; name: string; note?: string }) => (
-    <button type="button" className="oc-seat" onClick={() => click(name)}>
-      <Av name={name} memberId={find(name)?.id} size="lg" />
-      <small>{title}</small>
-      <b>{name}</b>
-      {note && <span>{note}</span>}
-    </button>
+  const Item = ({ node }: { node: Node }) => (
+    <li>
+      {node.group ? (
+        <div className="ot-node group">
+          <span className="ot-mark">{node.title.replace("Native ", "")}</span>
+          <b>{node.title}</b>
+        </div>
+      ) : (
+        <div className="ot-node">
+          <button type="button" className="ot-av" onClick={() => click(node.name)} aria-label={`${node.name} 상세`}>
+            <Av name={node.name ?? ""} memberId={node.name ? find(node.name)?.id : undefined} size="lg" />
+          </button>
+          <small>{node.title}</small>
+          <button type="button" className="ot-name" onClick={() => click(node.name)}>
+            {node.name}
+          </button>
+          {!!node.members?.length && (
+            <ul className="ot-members">
+              {node.members.map((n) => (
+                <li key={n}>
+                  <button type="button" onClick={() => click(n)}>
+                    {n}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {!!node.children?.length && (
+        <ul>
+          {node.children.map((c) => (
+            <Item key={c.key} node={c} />
+          ))}
+        </ul>
+      )}
+    </li>
   );
-
-  // 구성원 한 줄
-  const Row = ({ name }: { name: string }) => (
-    <button type="button" className="oc-row" onClick={() => click(name)}>
-      <Av name={name} memberId={find(name)?.id} size="sm" />
-      <span>{name}</span>
-    </button>
-  );
-
-  const { founder, ops, lab, fa } = ORG_CHART;
-  const opsCount = new Set([...ops.leads.map((s) => s.name), ...ops.majors.flatMap((t) => [t.lead, ...t.members])]).size;
 
   return (
-    <div className="oc">
-      <button type="button" className="oc-founder" onClick={() => click(founder.name)}>
-        <Av name={founder.name} memberId={find(founder.name)?.id} size="xl" />
-        <div>
-          <small>{founder.title}</small>
-          <b>{founder.name}</b>
-          <span>Native를 만들고 이끌어요</span>
-        </div>
-      </button>
-
-      <section className="oc-sec">
-        <div className="oc-head">
-          <h3>Native Ops</h3>
-          <span>{opsCount}명 · 팀 운영과 전공 스터디</span>
-        </div>
-        <div className="oc-seats">
-          {ops.leads.map((s) => (
-            <Seat key={s.title} title={s.title} name={s.name} />
-          ))}
-        </div>
-
-        <div className="oc-head sub">
-          <h4>전공리더</h4>
-          <span>전공별 리드와 함께 공부하는 사람들</span>
-        </div>
-        <div className="oc-majors">
-          {ops.majors.map((t) => (
-            <article key={t.major} className="oc-major">
-              <div className="oc-major-top">
-                <b>{t.major}</b>
-                <span>{t.members.length + 1}명</span>
-              </div>
-              <button type="button" className="oc-row lead" onClick={() => click(t.lead)}>
-                <Av name={t.lead} memberId={find(t.lead)?.id} size="sm" />
-                <span>{t.lead}</span>
-                <em>리드</em>
-              </button>
-              {t.members.map((n) => (
-                <Row key={n} name={n} />
-              ))}
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <div className="oc-pair">
-        <section className="oc-sec">
-          <div className="oc-head">
-            <h3>Native Lab</h3>
-            <span>{lab.members.length + 1}명 · 외주와 실험 프로젝트</span>
-          </div>
-          <div className="oc-lab">
-            <Seat title={lab.lead.title} name={lab.lead.name} />
-            <div className="oc-list">
-              {lab.members.map((n) => (
-                <Row key={n} name={n} />
-              ))}
-            </div>
-          </div>
-        </section>
-        <section className="oc-sec">
-          <div className="oc-head">
-            <h3>FA</h3>
-            <span>재정 관리</span>
-          </div>
-          <Seat title={fa.title} name={fa.name} />
-        </section>
+    <div className="ot-wrap" ref={wrap}>
+      <p className="ot-hint">옆으로 밀어서 전체를 볼 수 있어요</p>
+      <div className="ot">
+        <ul>
+          <Item node={buildTree()} />
+        </ul>
       </div>
     </div>
   );
