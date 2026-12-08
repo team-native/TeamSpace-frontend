@@ -48,3 +48,8 @@ export function readAuthorProfile(raw: Record<string, unknown>): AuthorProfile |
   if (photo === undefined && bg === undefined) return null;
   return { photo: typeof photo === "string" ? photo : "", bg: typeof bg === "string" ? bg.toUpperCase() : "GRAY" };
 }
+
+// 리드 부서: 부서만 이걸로 두면 서버가 Leader 와 같은 권한을 준다 (StudyLead · IT · OL 리드)
+// 권한은 "...Lead" 로 끝나는 부서 전부에 열어 서버에 새 리드가 생겨도 따로 고칠 필요 없게. 선택지는 서버에서 확인된 이름만
+export const LEAD_DEPTS = ["StudyLead"] as const;
+export const isLeadDept = (dept: string | undefined) => !!dept && /Lead$/.test(dept.trim());

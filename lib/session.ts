@@ -3,6 +3,7 @@
 // 로그인한 사람 정보(GET /me). 화면 여러 곳이 같은 값을 쓰도록 한 번만 불러서 나눠 쓴다
 import { useEffect, useState } from "react";
 import { ApiError, api, clearSession, hasSession } from "./api";
+import { isLeadDept } from "./shared";
 
 export type Me = {
   id: string;
@@ -44,7 +45,10 @@ export function loadMe(force = false): Promise<void> {
   pending ??= (async () => {
     set({ loading: true, error: "" });
     try {
-      set({ me: await api<Me>("/me"), loading: false });
+      const me = await api<Me>("/me");
+      // 리드 부서(StudyLead 등)는 서버에서 Leader 와 같은 권한이라 화면도 Leader 로 연다
+      const roles = Array.isArray(me.roles) ? me.roles : [];
+      set({ me: { ...me, roles: isLeadDept(me.dept) && !roles.includes("Leader") ? [...roles, "Leader"] : roles }, loading: false });
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) clearSession();
       set({ me: null, loading: false, error: e instanceof Error ? e.message : "내 정보를 불러오지 못했어요." });

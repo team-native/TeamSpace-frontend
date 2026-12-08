@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminShell from "@/components/inhouse/AdminShell";
 import EmptyState from "@/components/inhouse/EmptyState";
 import { Av, Modal, useToast } from "@/components/inhouse/ui";
+import { isLeadDept } from "@/lib/shared";
 import { ApiError } from "@/lib/api";
 import { createMember, deleteMember, fetchRoleMembers, ROLE_OPTIONS, fetchDepartmentNames, setFinancePermission, setMemberActive, setMemberRoles, updateMember, type NewMember, type RoleMember } from "@/lib/admin-api";
 import { isAdminRole, loadMe, useMe } from "@/lib/session";
@@ -304,6 +305,7 @@ export default function AdminMembers() {
                         </option>
                       ))}
                     </select>
+                    {isLeadDept(m.dept) && <small className="wd-t9 wd-faint" style={{ display: "block", marginTop: 4 }}>{m.dept}라 Leader 권한</small>}
                   </td>
                   <td>
                     {joined ? (
