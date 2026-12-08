@@ -5,6 +5,7 @@ import type { OrgMember, Organization } from "@/lib/organization";
 import { Av, Eyebrow, Modal, useToast } from "./ui";
 import { MemberAvatar } from "./ProfileAvatar";
 import EmptyState from "@/components/inhouse/EmptyState";
+import OrgChart from "./OrgChart";
 
 const memberLine = (m: OrgMember) => m.displaySubtitle || [m.primaryDepartment, m.role].filter(Boolean).join(" · ") || "소속 미등록";
 
@@ -17,7 +18,6 @@ export default function TeamFinder({ org }: { org: Organization }) {
   const [view, setView] = useState<"list" | "org">("list");
   const [dept, setDept] = useState<string>("전체");
   const [query, setQuery] = useState("");
-  const [openDept, setOpenDept] = useState<string>("");
   const [selected, setSelected] = useState<OrgMember | null>(null);
   const toast = useToast();
 
@@ -50,7 +50,6 @@ export default function TeamFinder({ org }: { org: Organization }) {
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [PEOPLE, team, dept, query]);
-  const founder = org.founder;
 
   return (
     <section className="wd-scope np-team-finder">
@@ -140,60 +139,7 @@ export default function TeamFinder({ org }: { org: Organization }) {
             )}
           </>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", overflowX: "auto" }}>
-            {founder && (
-            <>
-            <button type="button" className="wd-card" style={{ width: 240, textAlign: "center", borderColor: "var(--t-blue-line)", background: "var(--t-card)" }} onClick={() => open(founder.memberId)}>
-              <span style={{ display: "flex", justifyContent: "center" }}>
-                <Av name={founder.name} memberId={founder.memberId} size="lg" />
-              </span>
-              <b style={{ display: "block", marginTop: 12, fontSize: 14 }}>{founder.name}</b>
-              <span className="wd-t10 wd-faint">{founder.title}</span>
-            </button>
-            <div style={{ width: 2, height: 30, background: "var(--wd-line)" }} />
-            </>
-            )}
-            <div className="wd-grid" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", width: "100%", borderTop: "2px solid var(--wd-line)", paddingTop: 22, alignItems: "start" }}>
-              {org.groups.map((g) => {
-                const isOpen = openDept === g.id;
-                return (
-                  <div key={g.id}>
-                    <button
-                      type="button"
-                      className="wd-card"
-                      aria-expanded={isOpen}
-                      style={{ width: "100%", padding: 16, textAlign: "left", borderColor: isOpen ? "var(--t-cobalt)" : undefined }}
-                      onClick={() => setOpenDept(isOpen ? "" : g.id)}
-                    >
-                      <div className="wd-between">
-                        <b style={{ fontSize: 12 }}>{g.name}</b>
-                        <span className="wd-t9 wd-faint">{g.memberCount}명</span>
-                      </div>
-                      {g.description && <span className="wd-t9 wd-faint" style={{ display: "block", marginTop: 4 }}>{g.description}</span>}
-                      {g.lead && (
-                        <div className="wd-row" style={{ marginTop: 12, gap: 8 }}>
-                          <Av name={g.lead.name} memberId={g.lead.memberId} size="sm" />
-                          <span className="wd-t10">{g.lead.name}</span>
-                          <span className="wd-badge" style={{ marginLeft: "auto" }}>리드</span>
-                        </div>
-                      )}
-                    </button>
-                    {isOpen && (
-                      <div className="wd-card soft" style={{ marginTop: 8, padding: 12 }}>
-                        {g.members.map((m) => (
-                          <button type="button" key={m.memberId} className="wd-row wd-t10" style={{ padding: "6px 0", gap: 8, border: 0, background: "none", width: "100%", textAlign: "left" }} onClick={() => open(m.memberId)}>
-                            <Av name={m.name} memberId={m.memberId} size="sm" />
-                            <span>{m.name}{m.role ? ` · ${m.role}` : ""}</span>
-                            {m.isLead && <span className="wd-badge" style={{ marginLeft: "auto" }}>리드</span>}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <OrgChart people={PEOPLE} onOpen={setSelected} />
         )}
       </div>
 
