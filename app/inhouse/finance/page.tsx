@@ -79,7 +79,7 @@ export default function FinancePage() {
               한눈에 보여드려요.
             </h1>
             <p>
-              외주 수금부터 운영, 적립, 배당까지.
+              외주 수금부터 운영과 적립까지.
               <br />
               복잡한 숫자를 이해하기 쉬운 흐름으로 정리했어요.
             </p>
@@ -105,10 +105,10 @@ export default function FinancePage() {
               <em>등록된 확정·예정 수금 합계</em>
             </div>
             <div className="ih-flow-step">
-              <span>확정·예정 수금을 세 개의 풀로 자동 배분</span>
+              <span>들어온 돈을 운영 · 적립 풀에 비율대로 자동 배분</span>
               <i>↓</i>
             </div>
-            <div className="ih-traffic-pools">
+            <div className="ih-traffic-pools" style={{ gridTemplateColumns: `repeat(${Math.max(data.pools.length, 1)}, 1fr)` }}>
               {data.pools.map((pool, i) => (
                 <div
                   key={pool.id}
@@ -116,7 +116,7 @@ export default function FinancePage() {
                   style={{ "--pool": poolColor(pool.id), "--delay": `${0.55 + i * 0.16}s` } as CSSProperties}
                 >
                   <i />
-                  <small>{pool.id === "dividend" ? "배당풀" : pool.label}</small>
+                  <small>{pool.label}</small>
                   <strong>{`${won.format(pool.amount)}원`}</strong>
                   <span>{pool.ratio}%</span>
                 </div>
@@ -234,12 +234,22 @@ export default function FinancePage() {
                 <li key={pool.id} className={`pool-${pool.id}`}>
                   <i style={{ background: poolColor(pool.id) }} />
                   <div>
-                    <b>{pool.id === "dividend" ? "배당풀" : pool.label}</b>
+                    <b>{pool.label}</b>
                     <small>{pool.note}</small>
                   </div>
                   <strong style={{ color: poolColor(pool.id) }}>{pool.ratio}%</strong>
                 </li>
               ))}
+              {data.summary.surplus !== null && (
+                <li className="pool-surplus">
+                  <i style={{ background: "transparent", boxShadow: `inset 0 0 0 2px ${poolColor("operation")}` }} />
+                  <div>
+                    <b>잉여금</b>
+                    <small>운영풀에서 쓰고 남은 돈</small>
+                  </div>
+                  <strong style={{ color: data.summary.surplus < 0 ? "var(--t-red)" : poolColor("operation") }}>{won.format(data.summary.surplus)}원</strong>
+                </li>
+              )}
             </ul>
           </Reveal>
         </section>

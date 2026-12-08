@@ -437,7 +437,7 @@ function ContractEditor({ project, canWrite, onClose, onSaved }: { project: stri
               </label>
               <label className="wd-field">
                 <span>배분</span>
-                <input className="wd-input" value={form.split} onChange={(e) => set("split", e.target.value)} placeholder="예: 운영 60 · 적립 25 · 배당 15" />
+                <input className="wd-input" value={form.split} onChange={(e) => set("split", e.target.value)} placeholder="예: 운영 70 · 적립 30" />
               </label>
             </div>
             <label className="wd-field" style={{ marginBottom: 0 }}>

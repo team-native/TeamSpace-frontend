@@ -40,6 +40,7 @@ const NAV: [group: string, items: NavItem[]][] = [
     [
       ["수주 · 입금", "/inhouse/admin/income", ["Admin", "FA"], "income"],
       ["은행 거래", "/inhouse/admin/bank", ["Admin", "FA"]],
+      ["재무 설정", "/inhouse/admin/finance-settings", ["Admin", "FA"]],
     ],
   ],
 ];

@@ -26,6 +26,8 @@ export type InhouseData = {
     monthlyExpense: number;
     externalReceipts: number;
     reserveBalance: number;
+    // 잉여금: 운영풀에서 쓰고 남은 돈. 서버가 아직 안 주면 null
+    surplus: number | null;
   };
   pools: Pool[];
   flow: { month: string; income: number; expense: number }[];
