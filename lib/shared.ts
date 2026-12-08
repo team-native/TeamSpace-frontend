@@ -48,3 +48,7 @@ export function readAuthorProfile(raw: Record<string, unknown>): AuthorProfile |
   if (photo === undefined && bg === undefined) return null;
   return { photo: typeof photo === "string" ? photo : "", bg: typeof bg === "string" ? bg.toUpperCase() : "GRAY" };
 }
+
+// 리드 부서: 부서만 이걸로 두면 서버가 Leader 와 같은 권한을 준다. IT · OL 리드도 정해지면 여기에 추가
+export const LEAD_DEPTS = ["StudyLead"] as const;
+export const isLeadDept = (dept: string | undefined) => !!dept && (LEAD_DEPTS as readonly string[]).includes(dept);
