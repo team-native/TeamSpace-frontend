@@ -107,7 +107,7 @@ export default function CalendarPage() {
       );
       toast.show(`'${answer}'으로 응답했어요`);
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "응답을 저장하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "응답을 저장하지 못했어요.", true);
     } finally {
       setSending(false);
     }
@@ -124,7 +124,7 @@ export default function CalendarPage() {
       if (id === remReq.current) setReminders({ ...next, ...saved });
     } catch (e) {
       if (id === remReq.current) setReminders(reminders);
-      toast.show(e instanceof Error ? e.message : "알림 설정을 저장하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "알림 설정을 저장하지 못했어요.", true);
     }
   };
 

@@ -116,7 +116,7 @@ export default function NoticePage() {
                     setNotice({ ...notice, confirmedByMe: true, confirmed: r.confirmed });
                     toast.show("확인했어요");
                   } catch (e) {
-                    toast.show(e instanceof Error ? e.message : "확인하지 못했어요.");
+                    toast.show(e instanceof Error ? e.message : "확인하지 못했어요.", true);
                   } finally {
                     setSending(false);
                   }

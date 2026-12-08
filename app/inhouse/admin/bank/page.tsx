@@ -69,9 +69,18 @@ export default function BankImportsPage() {
     try {
       const r = await reviewBankImport(b.id, action === "confirm" ? { confirm: true } : {});
       setRows((prev) => prev?.map((x) => (x.id === b.id ? { ...x, status: r.status || x.status, matchedProject: r.matchedProject || x.matchedProject } : x)) ?? prev);
-      toast.show(action === "confirm" ? "확인했어요. 반영 대기로 옮겼어요" : "확인을 취소했어요");
+      if (action === "confirm") {
+        // 확인하면 바로 재정(홈 · 재무)에 반영한다. 반영이 실패하면 반영 대기에 남아 위 버튼으로 다시 넣을 수 있다
+        try {
+          const c = await commitBankImports([b.id]);
+          toast.show(`${b.direction} ${won(b.amount)}을 재정에 반영했어요${c.receipts ? " (수금)" : c.expenses ? " (지출)" : ""}`);
+          await load();
+        } catch (e) {
+          toast.show(`확인은 됐지만 재정 반영에 실패했어요. 반영 대기에서 다시 눌러 주세요${e instanceof Error ? ` (${e.message})` : ""}`, true);
+        }
+      } else toast.show("확인을 취소했어요");
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "처리하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "처리하지 못했어요.", true);
     } finally {
       setBusy(null);
     }
@@ -85,7 +94,7 @@ export default function BankImportsPage() {
       toast.show(r.imported > 0 ? `새 거래 ${r.imported}건을 불러왔어요` : "새 거래가 없어요");
       await load();
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "은행 거래를 불러오지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "은행 거래를 불러오지 못했어요.", true);
       fetchBankAccount().then(setAccount, () => {});
     } finally {
       setSyncing(false);
@@ -100,7 +109,7 @@ export default function BankImportsPage() {
       toast.show(`${r.committed}건을 재정에 반영했어요 (수금 ${r.receipts} · 지출 ${r.expenses})`);
       await load();
     } catch (e) {
-      toast.show(e instanceof Error ? e.message : "반영하지 못했어요.");
+      toast.show(e instanceof Error ? e.message : "반영하지 못했어요.", true);
     } finally {
       setCommitting(false);
     }
