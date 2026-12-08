@@ -1150,3 +1150,7 @@ html[data-theme] .wd-admin .wd-toc a{padding:10px 12px;font-size:14px;color:var(
 html[data-theme] .wd-admin .wd-toc a.on{color:var(--t-ink);font-weight:700}
 html[data-theme] .wd-admin .wd-toc a b{font-size:11px}
 @media (max-width:900px){html[data-theme] .wd-admin .wd-toc a{padding:8px 12px;font-size:13px}}
+/* 은행 거래: 확인 버튼은 금액 옆 한 줄 */
+.wd-scope .bk-row .bk-actions{flex:none;margin:0;padding:0;border:0}
+.wd-scope .bk-row .bk-main{flex:1}
+@media (max-width:640px){.wd-scope .bk-row{flex-wrap:wrap}.wd-scope .bk-row .bk-main{flex-basis:100%}.wd-scope .bk-row strong{flex:1}.wd-scope .bk-row .bk-actions .wd-btn{flex:none}}
