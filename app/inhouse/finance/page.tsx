@@ -7,7 +7,8 @@ import PortalFooter from "@/components/inhouse/PortalFooter";
 import { poolColor, won, type InhouseData, type Receipt } from "@/lib/inhouse";
 import ReceiptDetailModal from "@/components/inhouse/ReceiptDetailModal";
 import { RECEIPT_TONE, canWriteFinance, useFinanceSummary } from "@/lib/finance";
-import { useMe } from "@/lib/session";
+import { canFinance, useMe } from "@/lib/session";
+import FinanceLocked from "@/components/inhouse/FinanceLocked";
 
 // "2026-10" → "10월"
 const monthLabel = (m: string) => (/^\d{4}-\d{2}/.test(m) ? `${Number(m.slice(5, 7))}월` : m);
@@ -26,6 +27,8 @@ export default function FinancePage() {
   const { me } = useMe();
   const [selected, setSelected] = useState<Receipt | null>(null);
   const [expanded, setExpanded] = useState(false);
+
+  if (me && !canFinance(me)) return <FinanceLocked />;
 
   if (error) {
     return (

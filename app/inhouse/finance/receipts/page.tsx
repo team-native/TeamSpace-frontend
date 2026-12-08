@@ -15,6 +15,8 @@ import {
   type ReceiptTotals,
 } from "@/lib/finance";
 import ReceiptDetailModal from "@/components/inhouse/ReceiptDetailModal";
+import FinanceLocked from "@/components/inhouse/FinanceLocked";
+import { canFinance, useMe } from "@/lib/session";
 
 type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];
 const STATUSES: ("전체" | ReceiptStatus)[] = ["전체", ...RECEIPT_STATUSES];
@@ -43,6 +45,7 @@ function presets() {
 const defaultRange = () => ({ label: "최근 3개월", from: monthsAgo(2), to: monthsAgo(0) });
 
 export default function ReceiptsPage() {
+  const { me } = useMe();
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("전체");
   const [range, setRange] = useState<{ label: string; from: string; to: string }>(defaultRange);
   const [draft, setDraft] = useState(range);
@@ -78,6 +81,8 @@ export default function ReceiptsPage() {
   const count = (s: ReceiptStatus) => all.filter((r) => r.status === s).length;
   const months = [...new Set(rows.map((r) => r.month))].sort().reverse();
   const t = totals ?? { totalOrder: 0, paid: 0, pending: 0, overdue: 0 };
+
+  if (me && !canFinance(me)) return <FinanceLocked />;
 
   if (error?.status === 403) {
     return (

@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
-import { MENU, PROFILE_MENU } from "./PortalHeader";
+import { PROFILE_MENU, menuFor } from "./PortalHeader";
+import { useMe } from "@/lib/session";
 
 const HELP: [string, string][] = [
   ["운영진에게 문의", "/inhouse/community/inquiry"],
@@ -12,8 +15,9 @@ const EMAIL = "team.native.official@gmail.com";
 
 // 인하우스 모든 화면 아래 공통 푸터
 export default function PortalFooter() {
+  const { me } = useMe();
   const cols: [string, [string, string][]][] = [
-    ["Inhouse", MENU],
+    ["Inhouse", menuFor(me)],
     ["My Space", PROFILE_MENU.map(([label, , href]) => [label, href])],
     ["Help", HELP],
   ];

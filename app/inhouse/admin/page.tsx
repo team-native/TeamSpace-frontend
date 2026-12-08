@@ -20,11 +20,15 @@ import type { Tone } from "@/lib/shared";
 import type { ReceiptRow } from "@/lib/finance";
 import type { Inquiry } from "@/lib/inquiries";
 import type { Notice } from "@/lib/notices";
+import { canFinance, useMe } from "@/lib/session";
 
 // 각 칸: undefined = 불러오는 중, null = 권한 없음
 type Slot<T> = T | null | undefined;
 
 export default function AdminHome() {
+  const { me } = useMe();
+  // 재정은 FA · Admin 만
+  const finance = canFinance(me);
   const [inquiries, setInquiries] = useState<Slot<Inquiry[]>>(undefined);
   const [reports, setReports] = useState<Slot<ReportGroup[]>>(undefined);
   const [income, setIncome] = useState<Slot<ReceiptRow[]>>(undefined);
@@ -37,7 +41,8 @@ export default function AdminHome() {
     const fail = (e: unknown) => setError(e instanceof Error ? e.message : "운영 정보를 불러오지 못했어요.");
     orForbidden(fetchWaitingInquiries()).then(setInquiries).catch(fail);
     orForbidden(fetchReports("PENDING")).then((r) => setReports(r ? groupReports(r) : null)).catch(fail);
-    orForbidden(fetchPendingIncome()).then(setIncome).catch(fail);
+    if (finance) orForbidden(fetchPendingIncome()).then(setIncome).catch(fail);
+    else setIncome(null);
     fetchMustReadNotices()
       .then(async (list) => {
         setNotices(list);
@@ -45,7 +50,7 @@ export default function AdminHome() {
         setUnconfirmed(list[0] ? await orForbidden(fetchUnconfirmed(list[0].id)) : []);
       })
       .catch(fail);
-  }, []);
+  }, [finance]);
 
   useEffect(() => {
     load();
@@ -54,12 +59,13 @@ export default function AdminHome() {
   const count = (v: Slot<unknown[]>, unit = "") => (v === undefined ? "–" : v === null ? "권한 없음" : `${v.length}${unit}`);
   const oldest = inquiries?.map((q) => q.date).filter(Boolean).sort()[0];
 
-  const stats: [string, string, string, Tone][] = [
+  const allStats: [string, string, string, Tone][] = [
     ["답변 대기 문의", count(inquiries), inquiries?.length ? `가장 오래된 건 ${oldest ?? "-"}` : inquiries ? "모두 답변했어요" : "", "orange"],
     ["신고 접수", count(reports), reports ? `신고 ${reports.reduce((n, g) => n + g.reports.length, 0)}건` : "", "red"],
     ["입금 확인 필요", count(income), income?.[0] ? `${income[0].client} ${income[0].amount.toLocaleString("ko-KR")}원` : income ? "없어요" : "", "blue"],
     ["필독 미확인", count(unconfirmed, "명"), notices?.[0]?.title ?? (notices ? "필독 공지가 없어요" : ""), ""],
   ];
+  const stats = finance ? allStats : allStats.filter(([k]) => k !== "입금 확인 필요");
 
   const todo: { key: string; tag: string; tone: Tone; title: string; meta: string; cta: string; href: string }[] = [
     ...(inquiries ?? []).map((q) => ({
@@ -105,7 +111,7 @@ export default function AdminHome() {
           </button>
         </div>
       )}
-      <div className="wd-grid g4" style={{ marginBottom: 18 }}>
+      <div className={`wd-grid ${stats.length === 4 ? "g4" : "g3"}`} style={{ marginBottom: 18 }}>
         {stats.map(([k, v, s, t]) => (
           <div key={k} className="wd-card wd-stat">
             <small>{k}</small>

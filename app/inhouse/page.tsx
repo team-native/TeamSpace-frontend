@@ -9,7 +9,7 @@ import { fetchDashboard, type Dashboard } from "@/lib/dashboard";
 import { fetchDocs, type DocItem } from "@/lib/docs";
 import { whenText } from "@/lib/events";
 import { fetchFinanceSummary, type FinanceSummary } from "@/lib/finance";
-import { useMe } from "@/lib/session";
+import { canFinance, useMe } from "@/lib/session";
 import { fetchNotices, type Notice } from "@/lib/notices";
 
 type Shortcut = { title: string; desc: string; badge: string; href: string; icon: keyof typeof ICONS };
@@ -77,9 +77,11 @@ export default function InhouseHome() {
     fetchDashboard(me.id)
       .then((d) => id === req.current && setDash(d))
       .catch((e) => id === req.current && setDashError(e instanceof Error ? e.message : "오늘 할 일을 불러오지 못했어요."));
-    fetchFinanceSummary()
-      .then((f) => id === req.current && setFinance(f))
-      .catch(() => {});
+    if (canFinance(me))
+      fetchFinanceSummary()
+        .then((f) => id === req.current && setFinance(f))
+        .catch(() => {});
+    else setFinance(null);
     fetchDocs(100)
       .then((list) => id === req.current && setDocs(list))
       .catch(() => {});
@@ -113,7 +115,7 @@ export default function InhouseHome() {
   const todo = todayItems(dash, unreadRevised);
   const shortcuts: Shortcut[] = [
     { icon: "approval", title: "전자결재", desc: "비용 · 인력 결재 올리기", badge: dash ? `받은 결재 ${dash.receivedApprovalCount}` : "", href: "/inhouse/requests" },
-    { icon: "finance", title: "재무", desc: "풀 잔액과 수금 확인", badge: finance ? `이번 달 +${won.format(finance.summary.monthlyRevenue)}` : "", href: "/inhouse/finance" },
+    ...(canFinance(me) ? [{ icon: "finance", title: "재무", desc: "풀 잔액과 수금 확인", badge: finance ? `이번 달 +${won.format(finance.summary.monthlyRevenue)}` : "", href: "/inhouse/finance" } as Shortcut] : []),
     { icon: "docs", title: "문서함", desc: "규칙과 템플릿 찾기", badge: unreadRevised.length ? `개정 ${unreadRevised.length}건` : "", href: "/inhouse/documents" },
     { icon: "board", title: "게시판", desc: "팀 이야기 나누기", badge: "", href: "/inhouse/community" },
     { icon: "inquiry", title: "문의 · 건의", desc: "운영진에게 묻기", badge: "", href: "/inhouse/community/inquiry" },
@@ -125,7 +127,7 @@ export default function InhouseHome() {
       <div className="wd-scope hd">
         <section className="hd-hero">
           <div className="hd-intro">
-            <p>{introText(dash, todo.length)}</p>
+            <p>{introText(dash, todo.length, canFinance(me))}</p>
             <div>
               <h1 aria-label="Native의 일을 한곳에서.">
                 <span className="hd-line" aria-hidden="true">
@@ -187,10 +189,12 @@ export default function InhouseHome() {
   );
 }
 
-function introText(dash: Dashboard | null, todoCount: number) {
+function introText(dash: Dashboard | null, todoCount: number, finance: boolean) {
   if (!dash) return "오늘의 일을 모으고 있어요.";
-  if (!todoCount) return "오늘은 처리할 일이 없어요. 팀 소식과 재무 현황을 확인해 보세요.";
-  return `오늘 처리할 일이 ${todoCount}건 있어요. 결재와 일정, 팀의 돈 흐름을 이 화면에서 차례로 볼 수 있어요.`;
+  if (!todoCount) return finance ? "오늘은 처리할 일이 없어요. 팀 소식과 재무 현황을 확인해 보세요." : "오늘은 처리할 일이 없어요. 팀 소식을 확인해 보세요.";
+  return finance
+    ? `오늘 처리할 일이 ${todoCount}건 있어요. 결재와 일정, 팀의 돈 흐름을 이 화면에서 차례로 볼 수 있어요.`
+    : `오늘 처리할 일이 ${todoCount}건 있어요. 결재와 일정을 이 화면에서 차례로 볼 수 있어요.`;
 }
 
 type BalanceMode = "available" | "total";
