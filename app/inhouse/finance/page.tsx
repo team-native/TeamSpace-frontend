@@ -240,16 +240,18 @@ export default function FinancePage() {
                   <strong style={{ color: poolColor(pool.id) }}>{pool.ratio}%</strong>
                 </li>
               ))}
-              {data.summary.surplus !== null && (
-                <li className="pool-surplus">
-                  <i style={{ background: "transparent", boxShadow: `inset 0 0 0 2px ${poolColor("operation")}` }} />
-                  <div>
-                    <b>잉여금</b>
-                    <small>운영풀에서 쓰고 남은 돈</small>
-                  </div>
+              <li className="pool-surplus">
+                <i style={{ background: "transparent", boxShadow: `inset 0 0 0 2px ${poolColor("operation")}` }} />
+                <div>
+                  <b>잉여금</b>
+                  <small>운영풀에서 쓰고 남은 돈</small>
+                </div>
+                {data.summary.surplus === null ? (
+                  <strong style={{ color: "var(--t-faint)", fontSize: 13, fontWeight: 500 }}>계산 준비 중</strong>
+                ) : (
                   <strong style={{ color: data.summary.surplus < 0 ? "var(--t-red)" : poolColor("operation") }}>{won.format(data.summary.surplus)}원</strong>
-                </li>
-              )}
+                )}
+              </li>
             </ul>
           </Reveal>
         </section>

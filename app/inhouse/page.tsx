@@ -375,12 +375,10 @@ function FinanceStory({ data }: { data: InhouseData }) {
               </li>
             ))}
           </ul>
-          {data.summary.surplus !== null && (
-            <p className="hd-pooltotal">
-              <span>잉여금 · 운영풀에서 쓰고 남은 돈</span>
-              <b>{won.format(data.summary.surplus)}원</b>
-            </p>
-          )}
+          <p className="hd-pooltotal">
+            <span>잉여금 · 운영풀에서 쓰고 남은 돈</span>
+            {data.summary.surplus === null ? <span>계산 준비 중</span> : <b>{won.format(data.summary.surplus)}원</b>}
+          </p>
           <p className="hd-pooltotal">
             <span>합계</span>
             <b>{won.format(total)}원</b>

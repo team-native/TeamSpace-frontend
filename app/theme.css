@@ -1155,40 +1155,66 @@ html[data-theme] .wd-admin .wd-toc a b{font-size:11px}
 .wd-scope .bk-row .bk-main{flex:1}
 @media (max-width:640px){.wd-scope .bk-row{flex-wrap:wrap}.wd-scope .bk-row .bk-main{flex-basis:100%}.wd-scope .bk-row strong{flex:1}.wd-scope .bk-row .bk-actions .wd-btn{flex:none}}
 .wd-toast.error i{background:var(--t-red)}
-/* 조직도: 캡슐 노드 트리 */
-.wd-scope .ot-wrap{padding:40px 24px 48px;border-radius:28px;background:var(--t-card);overflow-x:auto;scrollbar-width:thin}
-.wd-scope .ot{width:max-content;min-width:100%;--ot-line:color-mix(in srgb,var(--t-ink) 22%,transparent)}
-.wd-scope .ot ul{position:relative;display:flex;justify-content:center;margin:0;padding:28px 0 0;list-style:none}
-.wd-scope .ot>ul{padding-top:0}
-.wd-scope .ot li{position:relative;display:flex;flex-direction:column;align-items:center;padding:28px 6px 0}
-.wd-scope .ot>ul>li{padding-top:0}
-/* 형제끼리 잇는 가로선과 내려오는 세로선 */
-.wd-scope .ot li:before,.wd-scope .ot li:after{content:"";position:absolute;top:0;right:50%;width:50%;height:28px;border-top:1.5px solid var(--ot-line)}
-.wd-scope .ot li:after{right:auto;left:50%;border-left:1.5px solid var(--ot-line)}
-.wd-scope .ot li:only-child:before,.wd-scope .ot li:only-child:after,.wd-scope .ot>ul>li:before,.wd-scope .ot>ul>li:after{display:none}
-.wd-scope .ot li:only-child{padding-top:0}
-.wd-scope .ot li:first-child:before,.wd-scope .ot li:last-child:after{border:0}
-.wd-scope .ot li:last-child:before{border-right:1.5px solid var(--ot-line);border-radius:0 12px 0 0}
-.wd-scope .ot li:first-child:after{border-radius:12px 0 0 0}
-/* 부모 노드에서 내려오는 선 */
-.wd-scope .ot li>ul:before{content:"";position:absolute;top:0;left:50%;height:28px;border-left:1.5px solid var(--ot-line)}
-.wd-scope .ot li:only-child>.ot-node{margin-top:0}
-/* 캡슐 노드 */
-.wd-scope .ot-node{position:relative;display:flex;flex-direction:column;align-items:center;width:124px;padding:14px 10px 18px;border:1.5px solid var(--t-line);border-radius:999px;background:var(--t-card);text-align:center}
-.wd-scope .ot-av{display:grid;place-items:center;padding:3px;border:0;border-radius:99px;background:var(--t-card);box-shadow:0 8px 20px #0b0d121f,0 1px 3px #0b0d1214;cursor:pointer;transition:transform .2s}
-.wd-scope .ot-av:hover{transform:translateY(-2px)}
-.wd-scope .ot-node small{margin-top:14px;font-size:12px;font-weight:700;color:var(--t-cobalt);letter-spacing:.01em}
-.wd-scope .ot-name{margin-top:2px;padding:0;border:0;background:none;color:var(--t-ink);font:inherit;font-size:16px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
-.wd-scope .ot-name:hover{text-decoration:underline;text-underline-offset:3px}
-.wd-scope .ot-members{display:flex!important;flex-direction:column;gap:0;margin:10px 0 0!important;padding:10px 0 0!important;border-top:1px solid var(--t-line);width:78%}
-.wd-scope .ot-members:before{display:none}
-.wd-scope .ot-members li{padding:0!important}
-.wd-scope .ot-members li:before,.wd-scope .ot-members li:after{display:none}
-.wd-scope .ot-members button{padding:3px 0;border:0;background:none;color:var(--t-muted);font:inherit;font-size:13px;cursor:pointer}
-.wd-scope .ot-members button:hover{color:var(--t-ink)}
-.wd-scope .ot-node.group{width:auto;min-width:124px;padding:12px 20px 12px 12px;flex-direction:row;gap:10px;border-color:transparent;background:var(--t-ink);color:var(--t-bg)}
-.wd-scope .ot-node.group b{font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-.wd-scope .ot-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:99px;background:color-mix(in srgb,var(--t-bg) 16%,transparent);font-size:11px;font-weight:800}
-@media (max-width:760px){.wd-scope .ot-wrap{margin:0 -16px;padding:28px 16px 32px;border-radius:0}}
-.wd-scope .ot-hint{display:none;position:sticky;left:0;margin:-12px 0 16px;font-size:13px;color:var(--t-faint);text-align:center}
-@media (max-width:760px){.wd-scope .ot-hint{display:block}}
+/* 조직도: 회사 조직도처럼 가로 카드 + 직각 연결선 */
+.wd-scope .oc-wrap{position:relative;padding:28px 24px 40px;border-radius:24px;background:var(--t-card);overflow-x:auto;scrollbar-width:thin;--oc-line:#d5dae1;--oc-ops:var(--t-cobalt);--oc-lab:#7c5cff;--oc-fa:#12a150}
+html[data-theme="dark"] .wd-scope .oc-wrap{--oc-line:#3a3f47}
+.wd-scope .oc-legend{display:flex;justify-content:flex-end;gap:14px;margin-bottom:12px;font-size:12px;font-weight:600;color:var(--t-muted)}
+.wd-scope .oc-legend span{display:inline-flex;align-items:center;gap:6px}
+.wd-scope .oc-legend span:before{content:"";width:8px;height:8px;border-radius:2px;background:var(--oc-ops)}
+.wd-scope .oc-legend .lab:before{background:var(--oc-lab)}
+.wd-scope .oc-legend .fa:before{background:var(--oc-fa)}
+.wd-scope .oc-tree{width:max-content;min-width:100%;margin:0 auto}
+.wd-scope .oc-tree ul{position:relative;display:flex;justify-content:center;margin:0;padding:24px 0 0;list-style:none}
+.wd-scope .oc-tree>ul{padding-top:0}
+.wd-scope .oc-tree li{position:relative;display:flex;flex-direction:column;align-items:center;padding:24px 6px 0}
+.wd-scope .oc-tree>ul>li{padding-top:0}
+.wd-scope .oc-tree li:before,.wd-scope .oc-tree li:after{content:"";position:absolute;top:0;right:50%;width:50%;height:24px;border-top:1px solid var(--oc-line)}
+.wd-scope .oc-tree li:after{right:auto;left:50%;border-left:1px solid var(--oc-line)}
+.wd-scope .oc-tree li:only-child:before,.wd-scope .oc-tree li:only-child:after,.wd-scope .oc-tree>ul>li:before,.wd-scope .oc-tree>ul>li:after{display:none}
+.wd-scope .oc-tree li:only-child{padding-top:0}
+.wd-scope .oc-tree li:first-child:before,.wd-scope .oc-tree li:last-child:after{border:0}
+.wd-scope .oc-tree li:last-child:before{border-right:1px solid var(--oc-line)}
+.wd-scope .oc-tree li>ul:before{content:"";position:absolute;top:0;left:50%;height:24px;border-left:1px solid var(--oc-line)}
+/* 사람 카드 */
+.wd-scope .oc-person{display:flex;flex-direction:column;align-items:stretch;width:156px}
+.wd-scope .oc-card{position:relative;display:flex;align-items:center;gap:10px;width:156px;padding:12px 12px 12px 14px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-card);color:var(--t-ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 1px 2px #0b0d120d;overflow:hidden;transition:box-shadow .15s,transform .15s}
+.wd-scope .oc-card:hover{box-shadow:0 6px 18px #0b0d1217;transform:translateY(-1px)}
+.wd-scope .oc-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--oc-ops)}
+.wd-scope .oc-card.lab:before{background:var(--oc-lab)}
+.wd-scope .oc-card.fa:before{background:var(--oc-fa)}
+.wd-scope .oc-card.ink:before{background:var(--t-ink)}
+.wd-scope .oc-card span{display:grid;gap:1px;min-width:0}
+.wd-scope .oc-card b{font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.wd-scope .oc-card small{font-size:12px;color:var(--t-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd-scope .oc-card.big{width:180px;padding:14px 16px}
+.wd-scope .oc-card.big b{font-size:15px}
+/* 회사 · 부서 */
+.wd-scope .oc-company{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:12px;background:var(--t-ink);color:var(--t-bg)}
+.wd-scope .oc-company img{width:28px;height:28px;border-radius:8px;object-fit:cover;background:#fff}
+.wd-scope .oc-company b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.wd-scope .oc-dept{display:flex;align-items:baseline;gap:8px;padding:9px 16px;border-radius:10px;background:color-mix(in srgb,var(--oc-ops) 10%,var(--t-card));border:1px solid color-mix(in srgb,var(--oc-ops) 28%,transparent);white-space:nowrap}
+.wd-scope .oc-dept b{font-size:14px;font-weight:800;color:var(--oc-ops)}
+.wd-scope .oc-dept small{font-size:12px;color:var(--t-muted)}
+.wd-scope .oc-dept.lab{background:color-mix(in srgb,var(--oc-lab) 10%,var(--t-card));border-color:color-mix(in srgb,var(--oc-lab) 28%,transparent)}
+.wd-scope .oc-dept.lab b{color:var(--oc-lab)}
+.wd-scope .oc-dept.fa{background:color-mix(in srgb,var(--oc-fa) 10%,var(--t-card));border-color:color-mix(in srgb,var(--oc-fa) 28%,transparent)}
+.wd-scope .oc-dept.fa b{color:var(--oc-fa)}
+/* 구성원: 카드 아래 세로 목록 (왼쪽 선에서 가지) */
+.wd-scope .oc-tree .oc-stack{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 0 0 18px;padding:8px 0 0 14px!important;border-left:1px solid var(--oc-line)}
+.wd-scope .oc-tree .oc-stack:before{display:none}
+.wd-scope .oc-tree .oc-stack li{display:block;padding:0}
+.wd-scope .oc-tree .oc-stack li:before{display:block;content:"";position:absolute;left:-14px;top:50%;right:auto;width:12px;height:0;border-top:1px solid var(--oc-line);border-right:0;border-left:0}
+.wd-scope .oc-tree .oc-stack li:after{display:none}
+.wd-scope .oc-tree .oc-stack li:last-child:before{border-right:0}
+.wd-scope .oc-stack button{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px 6px 6px;border:1px solid var(--t-line);border-radius:10px;background:var(--t-card);color:var(--t-text);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.wd-scope .oc-stack button:hover{border-color:var(--t-faint);color:var(--t-ink)}
+@media (max-width:760px){.wd-scope .oc-wrap{margin:0 -16px;padding:20px 16px 28px;border-radius:0}.wd-scope .oc-legend{justify-content:center}}
+/* 세로 목록 선: 마지막 사람에서 끝나게 */
+.wd-scope .oc-tree .oc-stack{border-left:0;padding-top:6px!important}
+.wd-scope .oc-tree .oc-stack li{position:relative}
+.wd-scope .oc-tree .oc-stack li:after{display:block;content:"";position:absolute;left:-14px;top:-6px;bottom:0;width:0;height:auto;border:0;border-left:1px solid var(--oc-line);border-radius:0}
+.wd-scope .oc-tree .oc-stack li:last-child:after{bottom:50%}
+.wd-scope .oc-tree .oc-stack li:last-child:before{border-left:0}
+.wd-scope .oc-person{width:148px}
+.wd-scope .oc-card{width:148px}
+.wd-scope .oc-tree li{padding-left:5px;padding-right:5px}
