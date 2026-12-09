@@ -207,19 +207,25 @@ function niceMax(v: number) {
   return ([1, 2, 5, 10].find((m) => m * unit >= v) ?? 10) * unit;
 }
 
-// 숫자가 처음 보일 때와 바뀔 때 짧게 올라간다. 움직임을 줄인 설정이면 바로 보여준다
-function useCountUp(target: number, ms = 700) {
+// 숫자가 처음 보일 때와 바뀔 때 천천히 올라간다(지금 값에서 새 값으로). 움직임을 줄인 설정이면 바로 보여준다
+function useCountUp(target: number, ms = 1800) {
   const [shown, setShown] = useState(0);
+  const last = useRef(0);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      last.current = target;
       setShown(target);
       return;
     }
+    const start = last.current;
     const from = performance.now();
     let frame = 0;
     const tick = (now: number) => {
       const p = Math.min((now - from) / ms, 1);
-      setShown(Math.round(target * (1 - (1 - p) ** 4)));
+      // 끝으로 갈수록 천천히 멈추게 (마지막 자릿수까지 눈에 보이게)
+      const v = Math.round(start + (target - start) * (1 - (1 - p) ** 3));
+      last.current = v;
+      setShown(v);
       if (p < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -289,7 +295,7 @@ function Spark({ flow }: { flow: InhouseData["flow"] }) {
 // 받은 결재: 지금 내 차례인 것 중 위의 두 건을 함께 보여준다
 function ApprovalCard({ dash }: { dash: Dashboard | null }) {
   const count = dash?.receivedApprovalCount ?? dash?.approvals.length ?? 0;
-  const shown = useCountUp(count, 500);
+  const shown = useCountUp(count, 900);
   const top = dash?.approvals.slice(0, 3) ?? [];
   return (
     <article className="hd-card hd-approval">
