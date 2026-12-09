@@ -1218,3 +1218,10 @@ html[data-theme="dark"] .wd-scope .oc-wrap{--oc-line:#3a3f47}
 .wd-scope .oc-person{width:148px}
 .wd-scope .oc-card{width:148px}
 .wd-scope .oc-tree li{padding-left:5px;padding-right:5px}
+/* 홈 수금 그래프 기간 선택: 월별 · 7일 · 14일 · 30일 */
+.hd-range{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--t-soft)}
+.hd-range button{padding:6px 12px;border:0;border-radius:99px;background:none;color:var(--t-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.hd-range button:hover{color:var(--t-ink)}
+.hd-range button.on{background:var(--t-card);color:var(--t-ink);box-shadow:0 1px 3px #0b0d121a}
+.hd-story .hd-card-head{margin-bottom:12px}
+.hd-story .hd-flow>.hd-avg{margin:0 0 20px}
