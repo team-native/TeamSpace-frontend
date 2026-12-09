@@ -27,7 +27,7 @@ export const PROFILE_MENU: [string, string, string][] = [
   ["설정", "알림 · 테마 · 비밀번호", "/inhouse/my/settings"],
 ];
 // 운영진(Leader · NativeOps · FA)에게만 보이는 메뉴
-// 재무 메뉴는 FA · Admin 에게만
+// 재무 메뉴는 FA · Admin · Founder 에게만
 export const menuFor = (me: Me | null) => MENU.filter(([, href]) => href !== "/inhouse/finance" || canFinance(me));
 
 const ADMIN_MENU: [string, string, string] = ["운영 관리", "공지 · 문의 · 신고 · 재정", "/inhouse/admin"];
