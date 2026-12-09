@@ -8,7 +8,7 @@ import { won, type InhouseData } from "@/lib/inhouse";
 import { fetchDashboard, type Dashboard } from "@/lib/dashboard";
 import { fetchDocs, type DocItem } from "@/lib/docs";
 import { whenText } from "@/lib/events";
-import { fetchFinanceSummary, type FinanceSummary } from "@/lib/finance";
+import { fetchDailyIncome, fetchFinanceSummary, type DayFlow, type FinanceSummary } from "@/lib/finance";
 import { useMe } from "@/lib/session";
 import { fetchNotices, type Notice } from "@/lib/notices";
 
@@ -328,8 +328,26 @@ function ApprovalCard({ dash }: { dash: Dashboard | null }) {
 function FinanceStory({ data }: { data: InhouseData }) {
   const { monthlyRevenue, monthlyExpense } = data.summary;
   const net = monthlyRevenue - monthlyExpense;
-  const flow = data.flow;
-  const average = flow.length ? flow.reduce((sum, f) => sum + f.income, 0) / flow.length : 0;
+  // 그래프 기간: 월별(서버 요약) 또는 최근 N일(수금 내역을 날짜별로 모음)
+  const [range, setRange] = useState<0 | 7 | 14 | 30>(0);
+  const [daily, setDaily] = useState<{ days: number; rows: DayFlow[] } | { days: number; error: string } | null>(null);
+  useEffect(() => {
+    if (!range) return;
+    let live = true;
+    setDaily(null);
+    fetchDailyIncome(range)
+      .then((rows) => live && setDaily({ days: range, rows }))
+      .catch((e) => live && setDaily({ days: range, error: e instanceof Error ? e.message : "일별 수금을 불러오지 못했어요." }));
+    return () => {
+      live = false;
+    };
+  }, [range]);
+  const points: Point[] = range
+    ? daily && "rows" in daily && daily.days === range
+      ? daily.rows.map((d) => ({ key: d.day, label: `${Number(d.day.slice(5, 7))}.${Number(d.day.slice(8))}`, income: d.income }))
+      : []
+    : data.flow.map((f) => ({ key: f.month, label: f.month, income: f.income, expense: f.expense }));
+  const average = points.length ? points.reduce((sum, f) => sum + f.income, 0) / points.length : 0;
   const total = data.pools.reduce((sum, p) => sum + p.amount, 0);
   const first = `${data.period}에는 ${won.format(monthlyRevenue)}원이 들어오고 ${won.format(monthlyExpense)}원이 나갔어요.`;
   const second = net < 0 ? `나간 돈이 ${won.format(-net)}원 더 많아요.` : `${won.format(net)}원이 팀에 남았어요.`;
@@ -345,14 +363,25 @@ function FinanceStory({ data }: { data: InhouseData }) {
       <div className="hd-story-grid hd-reveal">
         <article className="hd-card hd-flow">
           <div className="hd-card-head">
-            <h2>월별 수금</h2>
-            {flow.length > 0 && (
-              <span className="hd-avg">
-                최근 {flow.length}개월 평균 <b>{won.format(Math.round(average))}원</b>
-              </span>
-            )}
+            <h2>{range ? "일별 수금" : "월별 수금"}</h2>
+            <div className="hd-range" role="tablist" aria-label="그래프 기간">
+              {([0, 7, 14, 30] as const).map((r) => (
+                <button key={r} type="button" role="tab" aria-selected={range === r} className={range === r ? "on" : ""} onClick={() => setRange(r)}>
+                  {r ? `${r}일` : "월별"}
+                </button>
+              ))}
+            </div>
           </div>
-          <FlowChart flow={flow} />
+          {points.length > 0 && (
+            <p className="hd-avg">
+              {range ? `최근 ${range}일 하루 평균` : `최근 ${points.length}개월 평균`} <b>{won.format(Math.round(average))}원</b>
+            </p>
+          )}
+          {range && !points.length ? (
+            <p className="fin-empty">{daily && "error" in daily && daily.days === range ? daily.error : "일별 수금을 불러오는 중이에요…"}</p>
+          ) : (
+            <FlowChart key={range} points={points} daily={!!range} />
+          )}
         </article>
         <article className="hd-card hd-poolcard">
           <div className="hd-card-head">
@@ -390,10 +419,14 @@ function FinanceStory({ data }: { data: InhouseData }) {
 
 const POOL_NAME: Record<string, string> = { operation: "운영풀", reserve: "적립풀" };
 
-// 월별 수금 선그래프: 서버가 준 값만 그린다. 마우스를 올리면 그달의 지출도 함께 보여준다
-function FlowChart({ flow }: { flow: InhouseData["flow"] }) {
+type Point = { key: string; label: string; income: number; expense?: number };
+
+// 수금 선그래프(월별 · 일별): 서버가 준 값만 그린다. 월별은 마우스를 올리면 그달의 지출도 함께 보여준다
+function FlowChart({ points: flow, daily }: { points: Point[]; daily: boolean }) {
   if (!flow.length) return <p className="fin-empty">아직 수금 기록이 없어요.</p>;
-  const top = niceMax(Math.max(...flow.map((f) => f.income)));
+  // 날이 많으면 아래 날짜는 몇 칸마다 하나씩만
+  const every = flow.length > 14 ? 5 : flow.length > 7 ? 2 : 1;
+  const top = niceMax(Math.max(1_000_000, ...flow.map((f) => f.income)));
   const x = (i: number) => ((i + 0.5) / flow.length) * 100;
   const y = (v: number) => (v / top) * 100;
   const line = flow.map((f, i) => `${x(i)},${100 - y(f.income)}`).join(" ");
@@ -419,30 +452,30 @@ function FlowChart({ flow }: { flow: InhouseData["flow"] }) {
         </svg>
         <div className="fin-cols">
           {flow.map((f, i) => (
-            <div key={f.month} className={`fin-col${i >= flow.length - 2 ? " end" : ""}${i === flow.length - 1 ? " last" : ""}`} tabIndex={0}>
+            <div key={f.key} className={`fin-col${i >= flow.length - 2 ? " end" : ""}${i === flow.length - 1 ? " last" : ""}`} tabIndex={0}>
               <i className="fin-dot" style={{ bottom: `${y(f.income)}%`, ["--i" as string]: i }} />
               <div className="fin-tip" role="tooltip">
-                <b>{f.month}</b>
+                <b>{daily ? f.key : f.label}</b>
                 <span>수금 {won.format(f.income)}원</span>
-                <span>지출 {won.format(f.expense)}원</span>
+                {f.expense !== undefined && <span>지출 {won.format(f.expense)}원</span>}
               </div>
             </div>
           ))}
         </div>
       </div>
       <div className="fin-months">
-        {flow.map((f) => (
-          <small key={f.month}>{f.month}</small>
+        {flow.map((f, i) => (
+          <small key={f.key}>{(flow.length - 1 - i) % every === 0 ? f.label : ""}</small>
         ))}
       </div>
       <table className="fin-sr">
-        <caption>월별 수금·지출</caption>
+        <caption>{daily ? "일별 수금" : "월별 수금·지출"}</caption>
         <tbody>
           {flow.map((f) => (
-            <tr key={f.month}>
-              <th>{f.month}</th>
+            <tr key={f.key}>
+              <th>{daily ? f.key : f.label}</th>
               <td>수금 {won.format(f.income)}원</td>
-              <td>지출 {won.format(f.expense)}원</td>
+              {f.expense !== undefined && <td>지출 {won.format(f.expense)}원</td>}
             </tr>
           ))}
         </tbody>
