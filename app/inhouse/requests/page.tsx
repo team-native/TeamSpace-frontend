@@ -7,13 +7,13 @@ import PortalShell from "@/components/inhouse/PortalShell";
 import { useRevealOnScroll } from "@/components/inhouse/useRevealOnScroll";
 import { Eyebrow } from "@/components/inhouse/ui";
 import { APPROVAL_STATUSES, APPROVAL_TONE, fetchBox, type Approval, type ApprovalStatus } from "@/lib/approvals";
-import { UserRound } from "lucide-react";
+import { FolderPlus, UserRound } from "lucide-react";
 import EmptyState from "@/components/inhouse/EmptyState";
 
 const STATUSES: ("전체" | ApprovalStatus)[] = ["전체", ...APPROVAL_STATUSES];
 
 type RequestType = {
-  id: "expense" | "project";
+  id: "expense" | "project" | "new-project";
   eyebrow: string;
   title: string;
   copy: string;
@@ -34,6 +34,13 @@ const REQUEST_TYPES: RequestType[] = [
     title: "프로젝트 인력 지원",
     copy: "진행 중인 프로젝트에 필요한 직군과 인원 배정을 요청해요.",
     meta: "직군 · 인원 · 투입 기간",
+  },
+  {
+    id: "new-project",
+    eyebrow: "PROJECT",
+    title: "프로젝트 등록",
+    copy: "새 프로젝트를 결재로 올려요. 최종 승인되면 전체 프로젝트에 올라가요.",
+    meta: "프로젝트명 · PM · 기간 · 트랙",
   },
 ];
 
@@ -65,7 +72,7 @@ function Requests() {
             <p>
               돈이 필요한 요청은 하나의 비용 승인 경로로,
               <br />
-              사람이 필요한 요청은 인력 지원으로 구분했어요.
+              사람이 필요한 요청은 인력 지원으로, 새 프로젝트는 프로젝트 등록으로 올려요.
             </p>
           </section>
 
@@ -73,7 +80,7 @@ function Requests() {
             {REQUEST_TYPES.map((type, i) => (
             <Link
               key={type.id}
-              href={`/inhouse/requests/new?type=${type.id}`}
+              href={type.id === "new-project" ? "/inhouse/projects/new" : `/inhouse/requests/new?type=${type.id}`}
               className="pf-request-card pf-request-reveal"
               style={{ "--delay": `${i * 90}ms` } as CSSProperties}
             >
@@ -81,6 +88,8 @@ function Requests() {
                 <span className="pf-request-icon" aria-hidden="true">
                   {type.id === "expense" ? (
                     "₩"
+                  ) : type.id === "new-project" ? (
+                    <FolderPlus size={22} strokeWidth={1.8} />
                   ) : (
                     <UserRound size={22} strokeWidth={1.8} />
                   )}
