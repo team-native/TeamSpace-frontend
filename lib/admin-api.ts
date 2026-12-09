@@ -279,6 +279,36 @@ export async function fetchRoleMembers(): Promise<RoleMember[]> {
     cursor = page.nextCursor;
     if (!cursor) break;
   }
+  // /people 은 Admin · 비활성 계정을 빼고 준다. Admin 으로 바꾼 사람이 목록에서 사라지지 않게 전체 계정 목록으로 채운다
+  try {
+    const seen = new Set(all.filter((m) => m.account).map((m) => m.id));
+    cursor = null;
+    for (let i = 0; i < 20; i++) {
+      const page: Page = await api<Page>("/admin/users", { query: { limit: 200, cursor: cursor ?? undefined } });
+      for (const u of page.items) {
+        const id = str(u.userId ?? u.id);
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const memberId = str(u.memberId);
+        all.push({
+          id,
+          key: str(u.id) || id,
+          memberId: memberId.startsWith("member-") ? memberId : "",
+          account: true,
+          linked: !!u.inOrganization,
+          name: str(u.name) || "이름 없음",
+          email: str(u.email),
+          dept: str(u.dept),
+          roles: Array.isArray(u.roles) ? u.roles.map(str) : [],
+          active: u.active === undefined ? true : !!u.active,
+        });
+      }
+      cursor = page.nextCursor;
+      if (!cursor) break;
+    }
+  } catch {
+    // 전체 계정 목록은 Admin 만 받을 수 있다. 못 받으면 /people 결과만 보여 준다
+  }
   return all;
 }
 
