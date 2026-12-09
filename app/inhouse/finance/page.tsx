@@ -8,7 +8,6 @@ import { poolColor, won, type InhouseData, type Receipt } from "@/lib/inhouse";
 import ReceiptDetailModal from "@/components/inhouse/ReceiptDetailModal";
 import { RECEIPT_TONE, canWriteFinance, useFinanceSummary } from "@/lib/finance";
 import { canFinance, useMe } from "@/lib/session";
-import FinanceLocked from "@/components/inhouse/FinanceLocked";
 
 // "2026-10" → "10월"
 const monthLabel = (m: string) => (/^\d{4}-\d{2}/.test(m) ? `${Number(m.slice(5, 7))}월` : m);
@@ -27,8 +26,6 @@ export default function FinancePage() {
   const { me } = useMe();
   const [selected, setSelected] = useState<Receipt | null>(null);
   const [expanded, setExpanded] = useState(false);
-
-  if (me && !canFinance(me)) return <FinanceLocked />;
 
   if (error) {
     return (
@@ -269,9 +266,11 @@ export default function FinancePage() {
                 {expanded ? "최근 내역만 보기" : "전체 내역 펼치기"} <b>{expanded ? "↑" : "↓"}</b>
               </button>
               )}
-              <Link className="ih-section-link" href="/inhouse/finance/receipts">
-                수금 내역 전체 <b>→</b>
-              </Link>
+              {canFinance(me) && (
+                <Link className="ih-section-link" href="/inhouse/finance/receipts">
+                  수금 내역 전체 <b>→</b>
+                </Link>
+              )}
             </span>
           </Reveal>
           <Reveal className="ih-receipt-table" delay={100}>
