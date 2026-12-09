@@ -80,9 +80,8 @@ export function useMe(): State {
 const STAFF_ROLES = ["Admin", "Leader", "FA"];
 export const isStaff = (me: Me | null) => !!me?.roles.some((r) => STAFF_ROLES.includes(r));
 export const isAdminRole = (me: Me | null) => !!me?.roles.includes("Admin");
-// 재정(재무 메뉴 · 홈 재무 카드 · 수금 · 은행)은 FA · Admin · Founder 만
-export const canFinance = (me: Me | null) =>
-  !!me && (me.roles.some((r) => ["Admin", "FA", "Founder"].includes(r)) || me.dept?.trim() === "Founder");
+// 재정(재무 메뉴 · 홈 재무 카드 · 수금 · 은행)은 FA · Admin 만
+export const canFinance = (me: Me | null) => !!me?.roles.some((r) => ["Admin", "FA"].includes(r));
 
 export function signOut() {
   clearSession();

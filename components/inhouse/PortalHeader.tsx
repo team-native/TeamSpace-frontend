@@ -8,7 +8,7 @@ import { profileKey } from "@/lib/inhouse";
 import NotificationBell from "./NotificationBell";
 import ProfileAvatar from "./ProfileAvatar";
 import { PROFILE_EVENT, type Profile } from "./useProfilePhoto";
-import { canFinance, isStaff, signOut, useMe, type Me } from "@/lib/session";
+import { isStaff, signOut, useMe, type Me } from "@/lib/session";
 
 export const MENU: [string, string][] = [
   ["홈", "/inhouse"],
@@ -27,8 +27,8 @@ export const PROFILE_MENU: [string, string, string][] = [
   ["설정", "알림 · 테마 · 비밀번호", "/inhouse/my/settings"],
 ];
 // 운영진(Leader · NativeOps · FA)에게만 보이는 메뉴
-// 재무 메뉴는 FA · Admin · Founder 에게만
-export const menuFor = (me: Me | null) => MENU.filter(([, href]) => href !== "/inhouse/finance" || canFinance(me));
+// 재무 메뉴는 모두 본다 (관리 화면은 운영관리에서 FA · Admin 만)
+export const menuFor = (_me: Me | null) => MENU;
 
 const ADMIN_MENU: [string, string, string] = ["운영 관리", "공지 · 문의 · 신고 · 재정", "/inhouse/admin"];
 
