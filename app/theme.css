@@ -1243,3 +1243,10 @@ html[data-theme="dark"] .np-pop{background:color-mix(in srgb,var(--t-card) 70%,t
 .np-pop .np-go:hover{opacity:1}
 .np-pop .np-go:hover svg{transform:translateX(2px)}
 @media (max-width:760px){.np-pop{padding:14px 16px 12px;border-radius:18px}}
+/* 홈 수금 그래프 기간 선택: 월별 · 7일 · 14일 · 30일 */
+.hd-range{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--t-soft)}
+.hd-range button{padding:6px 12px;border:0;border-radius:99px;background:none;color:var(--t-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.hd-range button:hover{color:var(--t-ink)}
+.hd-range button.on{background:var(--t-card);color:var(--t-ink);box-shadow:0 1px 3px #0b0d121a}
+.hd-story .hd-card-head{margin-bottom:12px}
+.hd-story .hd-flow>.hd-avg{margin:0 0 20px}
