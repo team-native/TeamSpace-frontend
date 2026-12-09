@@ -1250,3 +1250,5 @@ html[data-theme="dark"] .np-pop{background:color-mix(in srgb,var(--t-card) 70%,t
 .hd-range button.on{background:var(--t-card);color:var(--t-ink);box-shadow:0 1px 3px #0b0d121a}
 .hd-story .hd-card-head{margin-bottom:12px}
 .hd-story .hd-flow>.hd-avg{margin:0 0 20px}
+/* 결재 첫 화면: 비용 · 인력 · 프로젝트 등록 카드 세 개를 한 줄로 */
+@media (min-width:1101px){html[data-theme] .pf-request-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
