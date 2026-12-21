@@ -9,6 +9,7 @@ import NotificationBell from "./NotificationBell";
 import ProfileAvatar from "./ProfileAvatar";
 import { PROFILE_EVENT, type Profile } from "./useProfilePhoto";
 import { isStaff, signOut, useMe, type Me } from "@/lib/session";
+import { canSeePayouts } from "@/lib/payouts";
 
 export const MENU: [string, string][] = [
   ["홈", "/inhouse"],
@@ -31,6 +32,8 @@ export const PROFILE_MENU: [string, string, string][] = [
 export const menuFor = (_me: Me | null) => MENU;
 
 const ADMIN_MENU: [string, string, string] = ["운영 관리", "공지 · 문의 · 신고 · 재정", "/inhouse/admin"];
+// 재정권한 분리제: FA 가 보내고 Founder 가 처리하는 지급 요청함
+const PAYOUT_MENU: [string, string, string] = ["지급 요청", "Founder 지급 요청 · 지급 확인", "/inhouse/payouts"];
 
 // 페이지마다 헤더가 새로 그려져서, 밑줄이 어디서 출발할지 모듈에 기억해 둔다
 let lastBar: { x: number; w: number } | null = null;
@@ -179,7 +182,7 @@ export default function PortalHeader({ member }: { member: { name: string; email
                   </em>
                 </div>
               </div>
-              {(isStaff(me) ? [...PROFILE_MENU, ADMIN_MENU] : PROFILE_MENU).map(([title, desc, href]) => (
+              {[...PROFILE_MENU, ...(canSeePayouts(me) ? [PAYOUT_MENU] : []), ...(isStaff(me) ? [ADMIN_MENU] : [])].map(([title, desc, href]) => (
                 <Link key={href} className="pf-profile-edit" role="menuitem" href={href} onClick={() => setMenuOpen(false)}>
                   <span>
                     <b>{title}</b>
