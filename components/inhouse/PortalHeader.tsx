@@ -9,7 +9,7 @@ import NotificationBell from "./NotificationBell";
 import ProfileAvatar from "./ProfileAvatar";
 import { PROFILE_EVENT, type Profile } from "./useProfilePhoto";
 import { isStaff, signOut, useMe, type Me } from "@/lib/session";
-import { canSeePayouts } from "@/lib/payouts";
+import { canSeePayouts, usePayoutsAvailable } from "@/lib/payouts";
 
 export const MENU: [string, string][] = [
   ["홈", "/inhouse"],
@@ -45,6 +45,7 @@ export default function PortalHeader({ member }: { member: { name: string; email
   const pathname = usePathname();
   const router = useRouter();
   const { me } = useMe();
+  const payoutOn = usePayoutsAvailable(canSeePayouts(me));
   const defaults: Profile = {
     name: me?.name ?? member.name,
     email: me?.email ?? member.email,
@@ -182,7 +183,7 @@ export default function PortalHeader({ member }: { member: { name: string; email
                   </em>
                 </div>
               </div>
-              {[...PROFILE_MENU, ...(canSeePayouts(me) ? [PAYOUT_MENU] : []), ...(isStaff(me) ? [ADMIN_MENU] : [])].map(([title, desc, href]) => (
+              {[...PROFILE_MENU, ...(payoutOn ? [PAYOUT_MENU] : []), ...(isStaff(me) ? [ADMIN_MENU] : [])].map(([title, desc, href]) => (
                 <Link key={href} className="pf-profile-edit" role="menuitem" href={href} onClick={() => setMenuOpen(false)}>
                   <span>
                     <b>{title}</b>

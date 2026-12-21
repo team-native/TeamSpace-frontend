@@ -12,7 +12,7 @@ import { ApiError } from "@/lib/api";
 import { APPROVAL_TONE, addApprovalComment, approve, cancelApproval, fetchApproval, reject, type Approval } from "@/lib/approvals";
 import { isAdminRole, useMe } from "@/lib/session";
 import { PROJECT_APPROVAL, projectExists, registerProject } from "@/lib/projects";
-import { PAYOUT_TONE, canRequestPayout, fetchPayoutForApproval, type PayoutRequest } from "@/lib/payouts";
+import { PAYOUT_TONE, canRequestPayout, fetchPayoutForApproval, usePayoutsAvailable, type PayoutRequest } from "@/lib/payouts";
 
 const REJECT_REASONS = ["금액 조정이 필요해요", "증빙이 부족해요", "예산 범위를 넘어요", "직접 입력"];
 const errMsg = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
@@ -51,7 +51,8 @@ export default function ApprovalDetailPage() {
     void load();
   }, [load]);
 
-  const payoutTarget = !!approval && approval.kind === "비용 승인" && approval.status === "승인" && canRequestPayout(me);
+  const payoutOn = usePayoutsAvailable(canRequestPayout(me));
+  const payoutTarget = payoutOn && !!approval && approval.kind === "비용 승인" && approval.status === "승인";
   useEffect(() => {
     if (!payoutTarget) return;
     fetchPayoutForApproval(id)
@@ -250,7 +251,7 @@ export default function ApprovalDetailPage() {
                             setOpinion("");
                             // 프로젝트 승인의 마지막 승인이면 전체 프로젝트에 바로 올린다
                             // 비용 결재의 마지막 승인이면 Founder 에게 지급 요청을 보낼지 묻는다
-                            if (!next && approval.kind === "비용 승인" && canRequestPayout(me)) setAskPayout(true);
+                            if (!next && approval.kind === "비용 승인" && payoutOn) setAskPayout(true);
                             if (!next && approval.kind === PROJECT_APPROVAL) {
                               try {
                                 await publishProject();

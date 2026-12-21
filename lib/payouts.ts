@@ -1,6 +1,7 @@
 // Founder 지급 요청 (재정권한 분리제): FA 가 승인한 비용을 Founder 에게 지급해 달라고 요청하고, Founder 가 지급 후 완료로 처리한다
 // /payout-requests · read · paid · hold · cancel — 서버 명세는 docs/payout-requests-api.md
-import { api, toAttachments, type Attachment } from "./api";
+import { useEffect, useState } from "react";
+import { ApiError, api, toAttachments, type Attachment } from "./api";
 import { shortTime } from "./approvals";
 import type { Me } from "./session";
 import type { Tone } from "./shared";
@@ -130,3 +131,30 @@ export const markPayoutPaid = (id: string, body: { paidAt: string; paidAmount: n
 export const holdPayout = (id: string, reason: string) => act(id, "hold", { reason });
 export const resumePayout = (id: string) => act(id, "resume");
 export const cancelPayout = (id: string, reason: string) => act(id, "cancel", { reason });
+
+// 서버에 지급 요청 기능이 붙었는지 한 번만 확인한다. 라우트가 없으면(404) 카드 · 메뉴를 숨긴다
+let available: Promise<boolean> | null = null;
+export function payoutsAvailable(): Promise<boolean> {
+  available ??= api<Page>("/payout-requests", { query: { limit: 1 } })
+    .then(() => true)
+    .catch((e) => {
+      // 403 은 라우트가 있는데 권한만 없는 것
+      // 네트워크 오류면 다음에 다시 확인하고, 404 면 이번 접속 동안은 없는 걸로 둔다
+      if (!(e instanceof ApiError) || e.status === 0) available = null;
+      return e instanceof ApiError && e.status === 403;
+    });
+  return available;
+}
+
+export function usePayoutsAvailable(enabled: boolean): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    void payoutsAvailable().then((v) => alive && setOn(v));
+    return () => {
+      alive = false;
+    };
+  }, [enabled]);
+  return enabled && on;
+}
