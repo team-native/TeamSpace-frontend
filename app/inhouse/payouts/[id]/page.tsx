@@ -186,7 +186,10 @@ export default function PayoutDetailPage() {
               </div>
               <div>
                 <dt>근거 결재</dt>
-                <dd>{p.approvalId ? <Link href={`/inhouse/requests/${p.approvalId}`}>{p.approvalTitle || "결재 보기"} →</Link> : "-"}</dd>
+                <dd>
+                  {/* Founder 는 결재선에 없어서 결재 상세를 열 수 없다 → 제목만 */}
+                  {!p.approvalId ? "-" : founder ? p.approvalTitle || "-" : <Link href={`/inhouse/requests/${p.approvalId}`}>{p.approvalTitle || "결재 보기"} →</Link>}
+                </dd>
               </div>
               <div style={{ gridColumn: "1/-1" }}>
                 <dt>지급 목적</dt>
