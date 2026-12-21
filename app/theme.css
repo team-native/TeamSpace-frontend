@@ -21,14 +21,20 @@ html[data-theme] .pf-shortcuts{background:var(--t-bg)}
 html[data-theme] .pf-login-page>footer{background:transparent}
 
 /* 색: 연한 색 면을 없애고 회색 바탕에 진한 글자로 */
-html[data-theme] .wd-scope .wd-badge,html[data-theme] .pf-shell .wd-badge{background:var(--t-soft);color:var(--t-text);border-radius:4px;font-weight:700}
-html[data-theme] .wd-scope .wd-badge.blue{color:var(--t-blue)}
-html[data-theme] .wd-scope .wd-badge.green{color:var(--t-green)}
-html[data-theme] .wd-scope .wd-badge.orange{color:var(--t-orange)}
-html[data-theme] .wd-scope .wd-badge.red{color:var(--t-red)}
-html[data-theme] .wd-scope .wd-badge.violet{color:var(--t-violet)}
-html[data-theme] .wd-scope .wd-badge.dark{background:var(--t-ink);color:var(--t-bg)}
-.wd-li>.wd-badge:first-child{min-width:44px;justify-content:center}
+/* 상태 배지: 색 면 없이 점 하나 + 진한 글자 */
+html[data-theme] .wd-scope .wd-badge,html[data-theme] .pf-shell .wd-badge{--dot:var(--t-line-strong);gap:6px;height:auto;padding:0;background:transparent;color:var(--t-ink);border-radius:0;font-size:10px;font-weight:650;letter-spacing:-.01em}
+html[data-theme] .wd-scope .wd-badge:before,html[data-theme] .pf-shell .wd-badge:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dot);flex:none}
+html[data-theme] .wd-scope .wd-badge.blue{--dot:var(--t-blue)}
+html[data-theme] .wd-scope .wd-badge.green{--dot:var(--t-green)}
+html[data-theme] .wd-scope .wd-badge.orange{--dot:var(--t-orange)}
+html[data-theme] .wd-scope .wd-badge.red{--dot:var(--t-red)}
+html[data-theme] .wd-scope .wd-badge.violet{--dot:var(--t-violet)}
+html[data-theme] .wd-scope .wd-badge.dark{--dot:var(--t-ink);background:transparent;color:var(--t-ink)}
+.wd-li>.wd-badge:first-child{min-width:44px;justify-content:flex-start}
+
+/* 닫기: 회색 원 없이 아이콘만, 올렸을 때만 옅은 바탕 */
+html[data-theme] .wd-scope .wd-x{width:30px;height:30px;border-radius:8px;background:transparent;color:var(--t-faint);font-size:20px;font-weight:300;line-height:1;cursor:pointer;transition:background .12s,color .12s}
+html[data-theme] .wd-scope .wd-x:hover{background:var(--t-soft);color:var(--t-ink)}
 html[data-theme] .wd-scope :is(.wd-av,.wd-av.blue,.wd-av.green,.wd-av.orange,.wd-av.violet,.wd-av.red),html[data-theme] .wd-scope .wd-li .ico{background:var(--t-soft);color:var(--t-text)}
 html[data-theme] .wd-scope .wd-av.dark{background:var(--t-ink);color:var(--t-bg)}
 html[data-theme] .pf-shell :is(.pf-request-icon,.pf-request-top>i){background:var(--t-soft);color:var(--t-ink);border-radius:8px}
@@ -306,7 +312,7 @@ html[data-theme] body,html[data-theme] .pf-shell{background:var(--t-page)}
 .wd-scope,html[data-theme=dark] .wd-scope{--wd-ghost:var(--t-faint)}
 
 /* 다크: 넓은 흰 면을 없애고, 흰 글자를 얹는 파랑은 더 진하게 */
-html[data-theme=dark] .wd-scope .wd-chip.on,html[data-theme=dark] .wd-scope .wd-badge.dark,html[data-theme=dark] .wd-scope .wd-av.dark{background:var(--t-line-strong);border-color:transparent;color:var(--t-ink)}
+html[data-theme=dark] .wd-scope .wd-chip.on,html[data-theme=dark] .wd-scope .wd-av.dark{background:var(--t-line-strong);border-color:transparent;color:var(--t-ink)}
 html[data-theme=dark] .wd-scope .wd-avs .wd-av{border-color:var(--t-card)}
 html[data-theme=dark] .wd-cal .ev.violet{background:#2a2444;color:var(--t-violet)}
 html[data-theme=dark] .wd-cal .ev.orange{background:#33241a;color:var(--t-orange)}
@@ -704,8 +710,6 @@ html[data-theme] .wd-scope .wd-modal>header h2{margin:0;font-size:22px;font-weig
 html[data-theme] .wd-scope .wd-modal>header p{font-size:13px;color:var(--t-faint)}
 html[data-theme] .wd-scope .wd-modal-body{padding:20px 32px 24px}
 html[data-theme] .wd-scope .wd-modal>.wd-foot{justify-content:flex-end;padding:0 32px 28px}
-html[data-theme] .wd-scope .wd-x{background:var(--t-soft);color:var(--t-muted);transition:rotate .3s cubic-bezier(.34,1.56,.64,1),background-color .2s}
-html[data-theme] .wd-scope .wd-x:hover{rotate:90deg;background:var(--t-line)}
 html[data-theme] .wd-scope .wd-alert{padding:34px 30px 26px}
 html[data-theme] .wd-scope .wd-alert h2{font-size:18px;color:var(--t-ink)}
 html[data-theme] .wd-scope .wd-alert p{font-size:13px;color:var(--t-muted)}
@@ -852,7 +856,7 @@ html[data-theme] .t-rule-head[aria-expanded=true]{padding-bottom:12px}
 html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link{position:relative;margin:0 -12px;padding-left:12px;padding-right:12px;border-bottom:0;border-radius:12px;transition:background-color .15s}
 html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link+.wd-li.link::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--wd-line,var(--t-line));transition:opacity .15s}
 html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover::before,html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover+.wd-li.link::before{opacity:0}
-html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover .wd-badge{background:var(--t-card)}
+html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:hover .wd-badge{background:transparent}
 html[data-theme] .wd-scope .wd-card>.wd-list>.wd-li.link:focus-visible{outline:2px solid var(--t-blue);outline-offset:-2px}
 
 /* ==== 공통 푸터 ==== */
