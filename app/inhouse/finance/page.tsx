@@ -8,6 +8,7 @@ import { poolColor, won, type InhouseData, type Receipt } from "@/lib/inhouse";
 import ReceiptDetailModal from "@/components/inhouse/ReceiptDetailModal";
 import { RECEIPT_TONE, canWriteFinance, useFinanceSummary } from "@/lib/finance";
 import { canFinance, useMe } from "@/lib/session";
+import { canSeePayouts, usePayoutsAvailable } from "@/lib/payouts";
 
 // "2026-10" → "10월"
 const monthLabel = (m: string) => (/^\d{4}-\d{2}/.test(m) ? `${Number(m.slice(5, 7))}월` : m);
@@ -24,6 +25,7 @@ function syncedText(iso: string | null): string {
 export default function FinancePage() {
   const { data, error, reload } = useFinanceSummary();
   const { me } = useMe();
+  const payoutOn = usePayoutsAvailable(canSeePayouts(me));
   const [selected, setSelected] = useState<Receipt | null>(null);
   const [expanded, setExpanded] = useState(false);
 
@@ -137,6 +139,11 @@ export default function FinancePage() {
                     은행 거래 <b>→</b>
                   </Link>
                 </>
+              )}
+              {payoutOn && (
+                <Link className="ih-section-link" href="/inhouse/payouts" style={{ marginLeft: 8 }}>
+                  지급 요청 <b>→</b>
+                </Link>
               )}
             </p>
           </Reveal>

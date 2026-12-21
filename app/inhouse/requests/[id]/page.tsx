@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import Attachments from "@/components/inhouse/Attachments";
+import PayoutRequestModal from "@/components/inhouse/PayoutRequestModal";
 import EmptyState from "@/components/inhouse/EmptyState";
 import WdPage from "@/components/inhouse/WdPage";
 import { Av, Confirm, Modal, useToast } from "@/components/inhouse/ui";
@@ -11,6 +12,7 @@ import { ApiError } from "@/lib/api";
 import { APPROVAL_TONE, addApprovalComment, approve, cancelApproval, fetchApproval, reject, type Approval } from "@/lib/approvals";
 import { isAdminRole, useMe } from "@/lib/session";
 import { PROJECT_APPROVAL, projectExists, registerProject } from "@/lib/projects";
+import { PAYOUT_TONE, canRequestPayout, fetchPayoutForApproval, usePayoutsAvailable, type PayoutRequest } from "@/lib/payouts";
 
 const REJECT_REASONS = ["금액 조정이 필요해요", "증빙이 부족해요", "예산 범위를 넘어요", "직접 입력"];
 const errMsg = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
@@ -30,6 +32,10 @@ export default function ApprovalDetailPage() {
   const [rejectText, setRejectText] = useState("");
   const [cancelOpen, setCancelOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  // 승인된 비용 결재의 Founder 지급 요청 (undefined = 아직 확인 전)
+  const [payout, setPayout] = useState<PayoutRequest | null | undefined>(undefined);
+  const [askPayout, setAskPayout] = useState(false);
+  const [payoutOpen, setPayoutOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoadError("");
@@ -44,6 +50,15 @@ export default function ApprovalDetailPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const payoutOn = usePayoutsAvailable(canRequestPayout(me));
+  const payoutTarget = payoutOn && !!approval && approval.kind === "비용 승인" && approval.status === "승인";
+  useEffect(() => {
+    if (!payoutTarget) return;
+    fetchPayoutForApproval(id)
+      .then(setPayout)
+      .catch(() => setPayout(null));
+  }, [payoutTarget, id]);
 
   if (loadError || approval === undefined || approval === null)
     return (
@@ -167,6 +182,34 @@ export default function ApprovalDetailPage() {
           </div>
 
           <aside className="wd-stack">
+            {payoutTarget && payout !== undefined && (
+              <section className="wd-card" style={payout ? undefined : { borderColor: "var(--t-cobalt)", boxShadow: "0 0 0 4px #3182f614" }}>
+                <div className="wd-card-head">
+                  <h3>Founder 지급 요청</h3>
+                  {payout ? <span className={`wd-badge ${PAYOUT_TONE[payout.status]}`}>{payout.status}</span> : <span className="wd-badge orange">보내기 전</span>}
+                </div>
+                <p className="wd-t9 wd-faint" style={{ margin: "6px 0 14px" }}>
+                  {payout
+                    ? payout.status === "지급 완료"
+                      ? `${payout.paidBy || "Founder"}님이 ${payout.paidAt} 지급했어요.`
+                      : payout.status === "보류"
+                        ? `Founder가 지급을 보류했어요. ${payout.holdReason}`
+                        : payout.status === "확인함"
+                          ? `Founder가 ${payout.readAt}에 확인했어요. 지급을 기다리고 있어요.`
+                          : "Founder에게 보냈어요. 아직 확인 전이에요."
+                    : "승인된 비용이에요. Founder에게 지급을 요청해야 돈이 나가요."}
+                </p>
+                {payout ? (
+                  <Link className="wd-btn line full" href={`/inhouse/payouts/${payout.id}`}>
+                    지급 요청 보기
+                  </Link>
+                ) : (
+                  <button type="button" className="wd-btn blue full" onClick={() => setPayoutOpen(true)}>
+                    지급 요청 보내기
+                  </button>
+                )}
+              </section>
+            )}
             {approval.kind === PROJECT_APPROVAL && approval.status === "승인" && isAdminRole(me) && (
               <section className="wd-card">
                 <h3 style={{ fontSize: 12 }}>프로젝트 등록</h3>
@@ -207,6 +250,8 @@ export default function ApprovalDetailPage() {
                             await approve(approval.id);
                             setOpinion("");
                             // 프로젝트 승인의 마지막 승인이면 전체 프로젝트에 바로 올린다
+                            // 비용 결재의 마지막 승인이면 Founder 에게 지급 요청을 보낼지 묻는다
+                            if (!next && approval.kind === "비용 승인" && payoutOn) setAskPayout(true);
                             if (!next && approval.kind === PROJECT_APPROVAL) {
                               try {
                                 await publishProject();
@@ -358,6 +403,29 @@ export default function ApprovalDetailPage() {
           onConfirm={() => {
             setCancelOpen(false);
             void run(() => cancelApproval(approval.id), "결재 요청을 취소했어요.");
+          }}
+        />
+      )}
+      {askPayout && (
+        <Confirm
+          title="Founder에게 지급 요청을 보낼까요?"
+          message="승인한 비용을 Founder가 지급할 수 있도록 지급 요청 양식을 작성해요. 나중에 이 화면에서 보내도 돼요."
+          confirmLabel="양식 작성"
+          onClose={() => setAskPayout(false)}
+          onConfirm={() => {
+            setAskPayout(false);
+            setPayoutOpen(true);
+          }}
+        />
+      )}
+      {payoutOpen && (
+        <PayoutRequestModal
+          approval={approval}
+          onClose={() => setPayoutOpen(false)}
+          onSent={(p) => {
+            setPayoutOpen(false);
+            setPayout(p);
+            toast.show("Founder에게 지급 요청을 보냈어요.");
           }}
         />
       )}

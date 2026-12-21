@@ -25,7 +25,8 @@ let me: Raw = {
   projects: [["moil", "PM"]],
   isNew: false,
   lead: true,
-  roles: ["Admin", "Leader", "FA"],
+  // Founder 는 지급 요청 처리 화면 확인용
+  roles: ["Admin", "Leader", "FA", "Founder"],
 };
 const restore = (key: string, base: Raw): Raw => {
   try {
@@ -90,6 +91,7 @@ const APPROVALS = [
   ["a4", "11월 해커톤 간식비", "작성 중", "비용 승인", "150,000원", 150000, false],
   ["a5", "Moil 디자이너 1명 지원", "승인", "인력 지원", "4주", 0, false],
   ["a6", "외부 강연 초청비", "반려", "비용 승인", "300,000원", 300000, false],
+  ["a7", "Moil 테스트 기기 구매", "승인", "비용 승인", "420,000원", 420000, false],
 ].map(([id, title, status, kind, amount, amountValue, received], i) => ({
   id,
   title,
@@ -327,6 +329,38 @@ const NOTIFICATIONS = [
   createdAt: day(Number(offset), "09:30"),
 }));
 
+// Founder 지급 요청: 쓰기도 이 목록에 반영해서 요청 → 확인 → 지급 완료 흐름을 눌러 볼 수 있게 한다
+let PAYOUTS: Raw[] = [
+  { id: "py1", code: "PAY-2026-002", approvalId: "a3", approvalTitle: "Figma 팀 플랜 연간 구독", title: "Figma 팀 플랜 연간 구독", amount: 540000, purpose: "디자인 팀 협업용 Figma 팀 플랜 1년 구독", payee: "오세린", bankName: "카카오뱅크", accountHolder: "오세린", accountNumber: "3333011234567", dueDate: day(2).slice(0, 10), memo: "카드 결제 후 개인 선결제 환급 건이에요.", files: [{ id: "f1", filename: "Figma 견적서.pdf", size: 120000 }], status: "지급 대기", requestedBy: "정민재", requestedById: "p4", requestedAt: day(0, "09:10") },
+  { id: "py2", code: "PAY-2026-001", approvalId: "a6", approvalTitle: "11월 해커톤 간식비", title: "11월 해커톤 간식비", amount: 150000, purpose: "해커톤 참가자 간식", payee: "이서연", bankName: "토스뱅크", accountHolder: "이서연", accountNumber: "100012345678", dueDate: day(-5).slice(0, 10), memo: "", files: [], status: "지급 완료", requestedBy: "정민재", requestedById: "p4", requestedAt: day(-7, "11:00"), readBy: "강민서", readAt: day(-7, "13:20"), paidBy: "강민서", paidAt: day(-6).slice(0, 10), paidAmount: 150000, paidNote: "", paidFiles: [{ id: "f2", filename: "이체확인증.png", size: 80000 }] },
+];
+
+function writePayout(s: string[], input: Raw): Raw {
+  const now = day(0, "12:00");
+  if (s.length === 1) {
+    const row: Raw = { ...input, id: `py${Date.now()}`, code: `PAY-2026-${String(PAYOUTS.length + 1).padStart(3, "0")}`, approvalTitle: input.title, status: "지급 대기", requestedBy: me.name, requestedById: me.id, requestedAt: now, files: ((input.files as string[]) ?? []).map((id) => ({ id, filename: "첨부 파일", size: 1024 })) };
+    PAYOUTS = [row, ...PAYOUTS];
+    return row;
+  }
+  const i = PAYOUTS.findIndex((p) => p.id === s[1]);
+  if (i < 0) return PAYOUTS[0];
+  const cur = PAYOUTS[i];
+  const patch: Raw =
+    s[2] === "read"
+      ? { status: "확인함", readBy: me.name, readAt: now }
+      : s[2] === "paid"
+        ? { status: "지급 완료", paidBy: me.name, paidAt: input.paidAt, paidAmount: input.paidAmount, paidNote: input.note, paidFiles: ((input.files as string[]) ?? []).map((id) => ({ id, filename: "이체 확인증", size: 1024 })) }
+        : s[2] === "hold"
+          ? { status: "보류", holdReason: input.reason, heldAt: now }
+          : s[2] === "resume"
+            ? { status: "확인함", holdReason: "" }
+            : s[2] === "cancel"
+              ? { status: "취소", canceledAt: now }
+              : {};
+  PAYOUTS[i] = { ...cur, ...patch };
+  return PAYOUTS[i];
+}
+
 const pick = <T extends Raw>(list: T[], key: string, value: string): T => list.find((x) => x[key] === value) ?? { ...list[0], [key]: value };
 
 function read(path: string, query: Raw): unknown {
@@ -401,11 +435,14 @@ function read(path: string, query: Raw): unknown {
         { rowId: "b4", date: day(-2, "18:40"), counterparty: "Figma", amount: 22000, direction: "출금", matchedProject: null, status: "확인 완료" },
         { rowId: "b5", date: day(-6, "11:00"), counterparty: "B커머스", amount: 950000, direction: "입금", matchedProject: "B커머스 앱", status: "이미 반영됨", committedAt: day(-5, "10:00"), committedBy: "최하은" },
       ]);
+    case "/payout-requests":
+      return page(PAYOUTS.filter((p) => (!query.status || p.status === query.status) && (!query.approvalId || p.approvalId === query.approvalId)));
     case "/notifications":
       return page(NOTIFICATIONS, { unreadCount: 2 });
     case "/push/vapid-public-key":
       return { publicKey: "" };
   }
+  if (s[0] === "payout-requests") return PAYOUTS.find((p) => p.id === s[1]) ?? null;
   if (s[0] === "approvals") return pick(APPROVALS as Raw[], "id", s[1]);
   if (s[0] === "posts") return { ...pick(POSTS as Raw[], "id", s[1]), comments: COMMENTS };
   if (s[0] === "notices") return pick(NOTICES as Raw[], "id", s[1]);
@@ -438,6 +475,7 @@ function write(path: string, method: string, input: Raw): unknown {
     return (notiSettings = keep("dev-mock-noti", { ...notiSettings, ...input, kinds }));
   }
   const s = path.split("/").filter(Boolean).map(decodeURIComponent);
+  if (s[0] === "payout-requests") return writePayout(s, input);
   const last = s[s.length - 1];
   const id = s.length > 1 ? s[s.length - (["approve", "reject", "cancel", "resolve", "answer", "decision", "like", "comments", "report", "read", "confirm"].includes(last) ? 2 : 1)] : "dev-new";
   const now = day(0, "12:00");
