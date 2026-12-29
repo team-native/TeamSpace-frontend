@@ -47,6 +47,10 @@ export function toReceipt(r: Raw): Receipt & { id: string } {
 export function toSummary(d: Raw): FinanceSummary {
   const s = (d.summary ?? {}) as Raw;
   const member = (d.member ?? {}) as Raw;
+  // 재무 설정의 운영풀 금액은 지출 전 금액이다. 서버 surplus 는 거기서 누적 지출(승인된 비용 결재 · 반영된 은행 출금 · 지급 완료)을
+  // 기간 구분 없이 뺀 값이라 지금 운영풀 잔액으로 쓴다. 서버가 아직 안 주면 설정 금액 그대로 둔다
+  const surplus = s.surplus === undefined || s.surplus === null ? null : num(s.surplus);
+  const pools = mergeDividend((Array.isArray(d.pools) ? d.pools : []).map((p, i) => toPool(p as Raw, i)));
   return {
     period: str(d.period),
     month: str(d.month),
@@ -55,14 +59,14 @@ export function toSummary(d: Raw): FinanceSummary {
     // 재정 권한이 있을 때만 서버가 최근 수금(receipts)을 내려준다
     detailed: Array.isArray(d.receipts),
     summary: {
-      available: num(s.available),
+      available: surplus ?? num(s.available),
       monthlyRevenue: num(s.monthlyRevenue),
       monthlyExpense: num(s.monthlyExpense),
       externalReceipts: num(s.externalReceipts),
       reserveBalance: num(s.reserveBalance),
-      surplus: s.surplus === undefined || s.surplus === null ? null : num(s.surplus),
+      surplus,
     },
-    pools: mergeDividend((Array.isArray(d.pools) ? d.pools : []).map((p, i) => toPool(p as Raw, i))),
+    pools: surplus === null ? pools : pools.map((p) => (p.id === "operation" ? { ...p, amount: surplus } : p)),
     flow: (Array.isArray(d.flow) ? d.flow : []).map((f) => {
       const o = f as Raw;
       return { month: str(o.month), income: num(o.income), expense: num(o.expense) };
