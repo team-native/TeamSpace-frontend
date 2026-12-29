@@ -21,12 +21,13 @@ export type InhouseData = {
   period: string;
   demo: boolean;
   summary: {
+    // 지금 운영풀 잔액 (지출 전 금액 − 누적 지출). 서버 surplus 가 있으면 그 값
     available: number;
     monthlyRevenue: number;
     monthlyExpense: number;
     externalReceipts: number;
     reserveBalance: number;
-    // 잉여금: 운영풀에서 쓰고 남은 돈. 서버가 아직 안 주면 null
+    // 서버 원본 값: 지출 전 운영풀 − 누적 지출. 서버가 아직 안 주면 null (available · 운영풀 금액에 이미 반영)
     surplus: number | null;
   };
   pools: Pool[];

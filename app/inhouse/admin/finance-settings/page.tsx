@@ -131,7 +131,7 @@ export default function FinanceSettingsPage() {
               </div>
               {p.note && <p className="wd-t9 wd-faint" style={{ margin: "0 0 12px" }}>{p.note}</p>}
               <label className="wd-field">
-                <span>지금 금액 (원)</span>
+                <span>지출 전 금액 (원)</span>
                 <input
                   className="wd-input"
                   inputMode="numeric"

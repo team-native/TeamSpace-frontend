@@ -8,6 +8,7 @@ import { poolColor, won, type InhouseData, type Receipt } from "@/lib/inhouse";
 import ReceiptDetailModal from "@/components/inhouse/ReceiptDetailModal";
 import { RECEIPT_TONE, canWriteFinance, useFinanceSummary } from "@/lib/finance";
 import { canFinance, useMe } from "@/lib/session";
+import { canSeePayouts, usePayoutsAvailable } from "@/lib/payouts";
 
 // "2026-10" → "10월"
 const monthLabel = (m: string) => (/^\d{4}-\d{2}/.test(m) ? `${Number(m.slice(5, 7))}월` : m);
@@ -24,6 +25,7 @@ function syncedText(iso: string | null): string {
 export default function FinancePage() {
   const { data, error, reload } = useFinanceSummary();
   const { me } = useMe();
+  const payoutOn = usePayoutsAvailable(canSeePayouts(me));
   const [selected, setSelected] = useState<Receipt | null>(null);
   const [expanded, setExpanded] = useState(false);
 
@@ -138,6 +140,11 @@ export default function FinancePage() {
                   </Link>
                 </>
               )}
+              {payoutOn && (
+                <Link className="ih-section-link" href="/inhouse/payouts" style={{ marginLeft: 8 }}>
+                  지급 요청 <b>→</b>
+                </Link>
+              )}
             </p>
           </Reveal>
           <div className="ih-summary-grid">
@@ -237,18 +244,6 @@ export default function FinancePage() {
                   <strong style={{ color: poolColor(pool.id) }}>{pool.ratio}%</strong>
                 </li>
               ))}
-              <li className="pool-surplus">
-                <i style={{ background: "transparent", boxShadow: `inset 0 0 0 2px ${poolColor("operation")}` }} />
-                <div>
-                  <b>잉여금</b>
-                  <small>운영풀에서 쓰고 남은 돈</small>
-                </div>
-                {data.summary.surplus === null ? (
-                  <strong style={{ color: "var(--t-faint)", fontSize: 13, fontWeight: 500 }}>계산 준비 중</strong>
-                ) : (
-                  <strong style={{ color: data.summary.surplus < 0 ? "var(--t-red)" : poolColor("operation") }}>{won.format(data.summary.surplus)}원</strong>
-                )}
-              </li>
             </ul>
           </Reveal>
         </section>

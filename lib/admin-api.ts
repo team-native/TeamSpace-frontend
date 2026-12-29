@@ -249,7 +249,8 @@ export const rejectSignupRequest = (id: string, reason: string) =>
 export const ROLE_OPTIONS = [
   ["Admin", "운영 관리 전체 · 역할 변경"],
   ["Leader", "공지 · 일정 · 재정 열람"],
-  ["FA", "재정 열람 · 수금 등록"],
+  ["FA", "재정 열람 · 수금 등록 · 지급 요청"],
+  ["Founder", "자금 보관 · 지급 요청 처리"],
 ] as const;
 
 // id: 관리 API 에 쓰는 계정 id (userId). 계정이 없는 조직도 멤버는 member-XX
