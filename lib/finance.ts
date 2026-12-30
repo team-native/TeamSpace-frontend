@@ -235,7 +235,7 @@ export async function saveFinanceSettings(pools: SettingsPool[]): Promise<Settin
   return (Array.isArray(d.pools) ? d.pools : []).map((p, i) => toPool(p as Raw, i));
 }
 
-// 일별 수금: 최근 days 일 동안 입금 완료된 수금을 날짜별로 더한다 (빈 날은 0)
+// 일별 수금: GET /finance/daily-income 이 입금 완료 수금과 은행 입금을 날짜별로 더해 준다 (빈 날은 0)
 export type DayFlow = { day: string; income: number };
 export async function fetchDailyIncome(days: number): Promise<DayFlow[]> {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -243,11 +243,12 @@ export async function fetchDailyIncome(days: number): Promise<DayFlow[]> {
   const end = new Date();
   const list: string[] = [];
   for (let i = days - 1; i >= 0; i--) list.push(ymd(new Date(end.getFullYear(), end.getMonth(), end.getDate() - i)));
-  const { rows } = await fetchReceipts(list[0], list[list.length - 1]);
-  const sum = new Map(list.map((d) => [d, 0]));
-  for (const r of rows) {
-    const d = r.date.slice(0, 10);
-    if (r.status === "입금 완료" && sum.has(d)) sum.set(d, (sum.get(d) ?? 0) + r.amount);
+  const res = await api<Raw>("/finance/daily-income", { query: { from: list[0], to: list[list.length - 1] } });
+  const sum = new Map<string, number>();
+  for (const item of Array.isArray(res.items) ? res.items : []) {
+    const o = (item ?? {}) as Raw;
+    const d = str(o.date).slice(0, 10);
+    sum.set(d, (sum.get(d) ?? 0) + num(o.amount));
   }
   return list.map((d) => ({ day: d, income: sum.get(d) ?? 0 }));
 }
