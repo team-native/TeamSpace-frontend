@@ -236,30 +236,44 @@ function useCountUp(target: number, ms = 1800) {
 
 function BalanceCard({ data, href }: { data: InhouseData; href: string }) {
   const [mode, setMode] = useState<BalanceMode>("available");
+  // 처음엔 천천히 올라가고, 토글로 바꿀 땐 빠르게 따라간다
+  const [toggled, setToggled] = useState(false);
+  const pick = (m: BalanceMode) => {
+    setToggled(true);
+    setMode(m);
+  };
 
   const operation = data.pools.find((p) => p.id === "operation")?.amount ?? data.summary.available;
   const reserve = data.pools.find((p) => p.id === "reserve")?.amount ?? data.summary.reserveBalance;
   const balance = mode === "available" ? operation : operation + reserve;
 
-  const shown = useCountUp(balance);
+  const shown = useCountUp(balance, toggled ? 700 : 1800);
 
   return (
     <article className="hd-card hd-balance">
       <div className="hd-card-head">
         <h2>재무 현황</h2>
         <div className={`fin-seg ${mode}`} aria-label="잔액 표시 기준">
-          <button className={mode === "available" ? "on" : ""} onClick={() => setMode("available")}>
+          <button className={mode === "available" ? "on" : ""} aria-pressed={mode === "available"} onClick={() => pick("available")}>
             사용 가능
           </button>
-          <button className={mode === "total" ? "on" : ""} onClick={() => setMode("total")}>
+          <button className={mode === "total" ? "on" : ""} aria-pressed={mode === "total"} onClick={() => pick("total")}>
             전체 보유금
           </button>
         </div>
       </div>
-      <Spark flow={data.flow} />
+      <Spark flow={pastFlow(data.flow)} />
       <div className="hd-card-foot">
-        <p className="fin-label">{mode === "available" ? "운영풀 잔액" : "운영풀 + 적립풀"}</p>
-        <strong className="fin-balance">{won.format(shown)}원</strong>
+        <p className="fin-label">
+          <span key={mode} className="fin-swap">
+            {mode === "available" ? "운영풀 잔액" : "운영풀 + 적립풀"}
+          </span>
+        </p>
+        <strong className="fin-balance">
+          <span key={mode} className="fin-swap">
+            {won.format(shown)}원
+          </span>
+        </strong>
         <Link className="hd-pill" href={href}>
           재무 자세히 보기 <i aria-hidden="true"><span>→</span></i>
         </Link>
@@ -330,6 +344,13 @@ function ApprovalCard({ dash }: { dash: Dashboard | null }) {
   );
 }
 
+// 승인된 다음 달 지출 때문에 다가올 달이 0원으로 끼면 평균이 낮아져요 — 홈 그래프는 이번 달까지만 그려요.
+function pastFlow(flow: InhouseData["flow"]): InhouseData["flow"] {
+  const now = new Date();
+  const current = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return flow.filter((f) => f.month.slice(0, 7) <= current);
+}
+
 // 이번 달 이야기: 문장으로 먼저 읽고, 그래프와 풀 금액으로 이어진다
 function FinanceStory({ data }: { data: InhouseData }) {
   const { monthlyRevenue, monthlyExpense } = data.summary;
@@ -352,7 +373,7 @@ function FinanceStory({ data }: { data: InhouseData }) {
     ? daily && "rows" in daily && daily.days === range
       ? daily.rows.map((d) => ({ key: d.day, label: `${Number(d.day.slice(5, 7))}.${Number(d.day.slice(8))}`, income: d.income }))
       : []
-    : data.flow.map((f) => ({ key: f.month, label: f.month, income: f.income, expense: f.expense }));
+    : pastFlow(data.flow).map((f) => ({ key: f.month, label: f.month, income: f.income, expense: f.expense }));
   const average = points.length ? points.reduce((sum, f) => sum + f.income, 0) / points.length : 0;
   const total = data.pools.reduce((sum, p) => sum + p.amount, 0);
   const first = `${data.period}에는 ${won.format(monthlyRevenue)}원이 들어오고 ${won.format(monthlyExpense)}원이 나갔어요.`;
