@@ -4,7 +4,7 @@ html[data-theme=dark]{--t-bg:#111214;--t-card:#17181c;--t-line:#2a2d34;--t-line-
 .wd-scope,html[data-theme=dark] .wd-scope{--wd-ink:var(--t-ink);--wd-text:var(--t-text);--wd-sub:var(--t-muted);--wd-muted:var(--t-faint);--wd-faint:var(--t-faint);--wd-line:var(--t-line);--wd-soft:var(--t-soft);--wd-bg:var(--t-soft);--wd-blue:var(--t-blue);--wd-blue-deep:var(--t-blue);--wd-blue-soft:var(--t-soft);--wd-green:var(--t-green);--wd-orange:var(--t-orange);--wd-red:var(--t-red);--wd-violet:var(--t-violet)}
 .pf-shell,.pf-login-page,html[data-theme=dark] .pf-shell{--pf-line:var(--t-line);--pf-ink:var(--t-ink)}
 
-/* 애니메이션: 눌렀을 때와 올렸을 때의 색 변화만 남긴다 */
+/* 카드에 올렸을 때는 색 변화만 (창·팝업 등장 움직임은 아래 "전체 움직임"에서) */
 html[data-theme] .pf-shell :is(.pf-shortcut,.pf-request-card,.pf-home-shortcut,.pf-home-pools>div,.np-member-card,.pf-team-card,.wd-card):hover{transform:none!important;box-shadow:none}
 .wd-scrim,.pf-modal-bg{animation:none}
 .wd-scrim>*,.pf-detail-modal,.wd-pop,.wd-toast,.pf-member>.pf-profile-menu{animation:none}
@@ -1265,3 +1265,31 @@ html[data-theme="dark"] .np-pop{background:color-mix(in srgb,var(--t-card) 70%,t
 .fin-swap{display:inline-block;animation:fin-swap .45s cubic-bezier(.22,1,.36,1) both}
 @keyframes fin-swap{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.hd .fin-seg:before{transition:none}.fin-swap{animation:none}}
+
+/* 전체 움직임: 선택 표시는 미끄러지고, 창은 살짝 떠오르고, 버튼은 눌린다 */
+html[data-theme] .wd-scope :is(.wd-seg,.wd-tabs).glide-on{position:relative;isolation:isolate}
+html[data-theme] .wd-scope :is(.wd-seg,.wd-tabs).glide-on:before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--gw);height:var(--gh);transform:translate(var(--gx),var(--gy));border-radius:10px;background:var(--t-card);box-shadow:0 1px 2px #1b24300f,0 4px 12px -4px #1b24301f;pointer-events:none}
+html[data-theme] .wd-scope :is(.wd-seg,.wd-tabs).glide-ready:before{transition:transform .45s cubic-bezier(.34,1.25,.5,1),width .45s cubic-bezier(.22,1,.36,1),height .3s}
+html[data-theme] body .wd-scope :is(.wd-seg,.wd-tabs).glide-on>:is(button,a).on{background:transparent!important;box-shadow:none!important}
+html[data-theme] .wd-scope .wd-tabs.glide-on:before{border-radius:8px}
+html[data-theme] .wd-scope .wd-seg.t-cal-scope.glide-on:before{background:var(--t-ink);box-shadow:none}
+html[data-theme=dark] .wd-scope :is(.wd-seg,.wd-tabs).glide-on:not(.t-cal-scope):before{background:var(--t-line);box-shadow:none}
+html[data-theme] .wd-scope :is(.wd-seg,.wd-tabs)>:is(button,a){transition:color .25s,scale .15s}
+html[data-theme] .wd-scope :is(.wd-seg,.wd-tabs)>:is(button,a):active:not(:disabled){scale:.96}
+html[data-theme] .wd-scope .wd-btn{transition:background-color .15s,opacity .15s,scale .15s}
+html[data-theme] .wd-scope .wd-btn:active:not(:disabled){scale:.97}
+
+@keyframes t-fade{from{opacity:0}}
+@keyframes t-pop{from{opacity:0;scale:.96;translate:0 10px}}
+@keyframes t-drop{from{opacity:0;scale:.97;translate:0 -6px}}
+@keyframes t-toast{from{opacity:0;scale:.94;translate:0 16px}}
+html[data-theme] :is(.wd-scrim,.pf-modal-bg){animation:t-fade .2s ease-out both}
+html[data-theme] :is(.wd-scrim>*,.pf-detail-modal){animation:t-pop .34s cubic-bezier(.22,1,.36,1) both}
+html[data-theme] :is(.wd-pop,.pf-member>.pf-profile-menu){animation:t-drop .22s cubic-bezier(.22,1,.36,1) both;transform-origin:top right}
+html[data-theme] .wd-toast{animation:t-toast .45s cubic-bezier(.34,1.3,.5,1) both}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-theme] .wd-scope :is(.wd-seg,.wd-tabs).glide-ready:before{transition:none}
+  html[data-theme] :is(.wd-scrim,.pf-modal-bg,.wd-scrim>*,.pf-detail-modal,.wd-pop,.pf-member>.pf-profile-menu,.wd-toast){animation:none!important}
+  html[data-theme] .wd-scope :is(.wd-btn,.wd-seg>*,.wd-tabs>*):active{scale:none}
+}
