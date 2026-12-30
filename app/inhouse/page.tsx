@@ -348,7 +348,8 @@ function ApprovalCard({ dash }: { dash: Dashboard | null }) {
 function pastFlow(flow: InhouseData["flow"]): InhouseData["flow"] {
   const now = new Date();
   const current = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  return flow.filter((f) => f.month.slice(0, 7) <= current);
+  // "9월"처럼 연도가 없는 값은 비교할 수 없어 그대로 둔다
+  return flow.filter((f) => !/^\d{4}-\d{2}/.test(f.month) || f.month.slice(0, 7) <= current);
 }
 
 // 이번 달 이야기: 문장으로 먼저 읽고, 그래프와 풀 금액으로 이어진다
