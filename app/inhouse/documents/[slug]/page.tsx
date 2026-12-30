@@ -249,6 +249,7 @@ export default function DocumentPage() {
                 ))}
               </section>
             ))}
+            {doc.file && <Attachments files={[doc.file]} title="원본 파일" />}
           </article>
           <aside className="wd-stack">
             {!version && (

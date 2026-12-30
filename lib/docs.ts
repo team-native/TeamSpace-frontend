@@ -100,7 +100,7 @@ export function toDocDetail(d: Raw): DocDetail {
     ...toDocItem(d),
     sections: toSections(d),
     fields: toFields(d.fields),
-    file: fileId ? toAttachment({ id: fileId, name: str(d.fileName ?? d.filename) || `${str(d.title) || "양식"} 원본` }) : null,
+    file: fileId ? toAttachment({ id: fileId, name: str(d.fileName ?? d.filename) || `${str(d.title) || "양식"} 원본`, size: Number(d.fileSize) || 0 }) : null,
   };
 }
 
@@ -139,11 +139,15 @@ export type DocInput = {
   category: string;
   type: string;
   copy: string;
-  sections: DocSection[];
+  sections?: DocSection[]; // 빼면 서버가 지금 본문을 그대로 둔다
   note: string;
   effective: string;
   notify: boolean;
   version?: string;
+  // 원본 파일: 빼면 그대로, null 이면 문서에서 뗀다
+  fileId?: string | null;
+  fileName?: string | null;
+  fileSize?: number | null;
 };
 
 export const saveDoc = (input: DocInput) =>
