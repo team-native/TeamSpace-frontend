@@ -207,8 +207,8 @@ const DOCS = [
   approvalTypes: type === "TEMPLATE" ? ["비용 승인"] : [],
   usageThisMonth: type === "TEMPLATE" ? 12 : 0,
   fields: type === "TEMPLATE" ? [["사용 목적", "무엇에 쓰는지 적어 주세요"], ["요청 금액", "원 단위"]] : [],
-  fileId: type === "TEMPLATE" ? "f3" : "",
-  fileName: "비용 승인 요청서.docx",
+  fileId: type === "TEMPLATE" ? "f3" : slug === "pool-rule" ? "f4" : "",
+  fileName: slug === "pool-rule" ? "풀 배분표.xlsx" : "비용 승인 요청서.docx",
   sections: [
     { title: "목적", lines: [{ text: copy }] },
     { title: "기준", revised, lines: revised ? [{ text: "운영 풀 비율은 ", was: "40%", now: "50%", after: " 로 합니다." }, { text: "분기마다 다시 확인해요." }] : [{ text: "담당자가 확인한 뒤 적용해요." }, { text: "분기마다 다시 확인해요." }] },

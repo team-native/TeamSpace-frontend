@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import AdminShell, { AdminToggle } from "@/components/inhouse/AdminShell";
 import EmptyState from "@/components/inhouse/EmptyState";
 import { Modal, useToast } from "@/components/inhouse/ui";
-import { ApiError } from "@/lib/api";
+import { FilePicker } from "@/components/inhouse/PayoutRequestModal";
+import { ApiError, type Attachment } from "@/lib/api";
 import { TYPE_LABEL, diffLines, fetchDoc, fetchDocs, saveDoc, sectionText, type DocDetail, type DocItem } from "@/lib/docs";
 import { isAdminRole, useMe } from "@/lib/session";
 import { usePeople } from "@/lib/people";
@@ -42,6 +43,8 @@ export default function AdminDocRevise() {
   const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [files, setFiles] = useState<Attachment[]>([]);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     fetchDocs(100)
@@ -58,6 +61,7 @@ export default function AdminDocRevise() {
         if (!alive) return;
         setDoc(d);
         setMeta({ slug: d.slug, title: d.title, category: d.category, type: d.type, copy: d.copy });
+        setFiles(d.file ? [d.file] : []);
         setDrafts(d.sections.map((s) => ({ title: s.title, base: sectionText(s), text: sectionText(s) })));
       })
       .catch((e) => alive && setLoadError({ status: e instanceof ApiError ? e.status : 0, message: e instanceof Error ? e.message : "문서를 불러오지 못했어요." }));
@@ -96,10 +100,13 @@ export default function AdminDocRevise() {
   const changed = drafts.map((d) => d.text.trim() !== d.base.trim() || (!d.base && !!d.text.trim()));
   const titleChanged = drafts.some((d, i) => doc && doc.sections[i] && doc.sections[i].title !== d.title);
   const changedCount = changed.filter(Boolean).length + (doc ? Math.max(0, doc.sections.length - drafts.length) : 0);
+  const file = files[0] ?? null;
+  const fileChanged = (file?.id ?? "") !== (doc?.file?.id ?? "");
+  const bodyChanged = changedCount > 0 || titleChanged;
   const slugOk = /^[a-z0-9-]{2,60}$/.test(meta.slug);
   const canPublish = isNew
-    ? slugOk && !!meta.title.trim() && drafts.some((d) => d.text.trim()) && !saving
-    : (changedCount > 0 || titleChanged) && !!summary.trim() && !!effective && !saving;
+    ? slugOk && !!meta.title.trim() && drafts.some((d) => d.text.trim()) && !saving && !uploading
+    : (bodyChanged ? !!summary.trim() : fileChanged) && !!effective && !saving && !uploading;
   const update = (i: number, patch: Partial<Draft>) => setDrafts(drafts.map((d, j) => (j === i ? { ...d, ...patch } : d)));
   const headCount = people?.length;
 
@@ -121,8 +128,10 @@ export default function AdminDocRevise() {
         category: meta.category.trim() || "기타",
         type: meta.type,
         copy: meta.copy.trim(),
-        sections,
-        note: isNew ? "최초 등록" : summary.trim(),
+        // 파일만 바꿀 때는 본문을 보내지 않아 그대로 둔다
+        ...(isNew || bodyChanged ? { sections } : {}),
+        ...(fileChanged ? { fileId: file?.id ?? null, fileName: file?.name ?? null, fileSize: file?.size ?? null } : {}),
+        note: isNew ? "최초 등록" : summary.trim() || (file ? "원본 파일 변경" : "원본 파일 삭제"),
         effective: effective.replace(/-/g, "."),
         notify: !isNew && notify,
         ...(isNew ? { version: "v1.0" } : {}),
@@ -306,6 +315,11 @@ export default function AdminDocRevise() {
               <AdminToggle on={notify} onChange={setNotify} label="제도 변경 알림 보내기" desc={headCount ? `전체 ${headCount}명` : "전체 팀원"} />
             </section>
           )}
+          <section className="wd-card">
+            <h3 style={{ fontSize: 12, marginBottom: 10 }}>원본 파일</h3>
+            <FilePicker files={files} onChange={setFiles} onBusy={setUploading} single accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,image/*" hint="엑셀 · PDF · 워드, 10MB 이하" />
+            <p className="wd-t9 wd-faint" style={{ margin: "10px 0 0", lineHeight: 1.6 }}>이 문서를 볼 수 있는 구성원은 모두 받을 수 있어요.</p>
+          </section>
           <section className="wd-card soft">
             <h3 style={{ fontSize: 12 }}>다른 문서 {isNew ? "개정" : ""}</h3>
             <select
@@ -332,7 +346,7 @@ export default function AdminDocRevise() {
           </section>
           {!isNew && (
             <p className="wd-t9 wd-faint" style={{ margin: 0, lineHeight: 1.6 }}>
-              {changedCount > 0 ? `${changedCount}개 조항이 바뀌어요.` : "바뀐 조항이 없으면 게시할 수 없어요."} 이전 버전은 문서의 변경 내역에 남아요.
+              {changedCount > 0 ? `${changedCount}개 조항이 바뀌어요.` : fileChanged ? "원본 파일만 바뀌어요." : "바뀐 조항이나 파일이 없으면 게시할 수 없어요."} 이전 버전은 문서의 변경 내역에 남아요.
             </p>
           )}
         </aside>

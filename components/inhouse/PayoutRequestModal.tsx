@@ -11,8 +11,22 @@ const MAX_FILE = 10 * 1024 * 1024;
 const errMsg = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-// 파일 여러 개 올리기 (지급 요청 증빙 · 이체 확인증 공통)
-export function FilePicker({ files, onChange, hint }: { files: Attachment[]; onChange: (f: Attachment[]) => void; hint: string }) {
+// 파일 올리기 (지급 요청 증빙 · 이체 확인증 · 문서 원본). single 이면 새 파일이 앞 파일을 대신한다
+export function FilePicker({
+  files,
+  onChange,
+  hint,
+  accept = ".pdf,image/*",
+  single = false,
+  onBusy,
+}: {
+  files: Attachment[];
+  onChange: (f: Attachment[]) => void;
+  hint: string;
+  accept?: string;
+  single?: boolean;
+  onBusy?: (busy: boolean) => void;
+}) {
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState("");
   return (
@@ -34,8 +48,9 @@ export function FilePicker({ files, onChange, hint }: { files: Attachment[]; onC
         {hint}
         <input
           type="file"
-          multiple
-          accept=".pdf,image/*"
+          multiple={!single}
+          accept={accept}
+          disabled={uploading > 0}
           style={{ display: "none" }}
           onChange={async (e) => {
             const picked = [...(e.target.files ?? [])];
@@ -45,10 +60,12 @@ export function FilePicker({ files, onChange, hint }: { files: Attachment[]; onC
             if (tooBig.length) setError(`${tooBig.map((f) => f.name).join(", ")}: 10MB 이하만 올릴 수 있어요`);
             const ok = picked.filter((f) => f.size <= MAX_FILE);
             setUploading((n) => n + ok.length);
+            onBusy?.(ok.length > 0);
             let next = files;
             for (const file of ok) {
               try {
-                next = [...next, await uploadFile(file)];
+                const up = await uploadFile(file);
+                next = single ? [up] : [...next, up];
                 onChange(next);
               } catch (err) {
                 setError(`${file.name}: ${errMsg(err, "올리지 못했어요")}`);
@@ -56,6 +73,7 @@ export function FilePicker({ files, onChange, hint }: { files: Attachment[]; onC
                 setUploading((n) => n - 1);
               }
             }
+            onBusy?.(false);
           }}
         />
       </label>
