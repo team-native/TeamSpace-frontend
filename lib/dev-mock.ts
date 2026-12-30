@@ -514,3 +514,24 @@ export async function devApi(path: string, method: string, query: Raw = {}, body
   const result = method === "GET" ? read(path, query) : write(path, method, (body ?? {}) as Raw);
   return JSON.parse(JSON.stringify(result ?? null));
 }
+
+// 첨부 파일 내려받기 예시: 시트 두 개짜리 엑셀 (병합 · 숫자 · 날짜 · 퍼센트 서식)
+export async function devBlob(): Promise<Blob> {
+  const XLSX = await import("xlsx");
+  const pool = XLSX.utils.aoa_to_sheet([
+    ["풀 배분표", null, null, null],
+    ["항목", "비율", "금액", "기준일"],
+    ["운영풀", 0.85, 4225000, new Date(2026, 11, 31)],
+    ["적립풀", 0.15, 2535000, new Date(2026, 11, 31)],
+  ]);
+  pool["!merges"] = [XLSX.utils.decode_range("A1:D1")];
+  for (const r of [3, 4]) {
+    pool[`B${r}`].z = "0%";
+    pool[`C${r}`].z = "#,##0";
+    pool[`D${r}`].z = "yyyy-mm-dd";
+  }
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, pool, "배분");
+  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([["메모"], ["분기마다 다시 확인해요"]]), "메모");
+  return new Blob([XLSX.write(book, { type: "array", bookType: "xlsx" })]);
+}
