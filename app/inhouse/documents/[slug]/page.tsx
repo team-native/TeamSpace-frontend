@@ -5,6 +5,8 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import WdPage from "@/components/inhouse/WdPage";
 import Attachments from "@/components/inhouse/Attachments";
+import SheetPreview from "@/components/inhouse/SheetPreview";
+import { isSheet } from "@/lib/sheet";
 import EmptyState from "@/components/inhouse/EmptyState";
 import { Eyebrow, copyLink, useToast } from "@/components/inhouse/ui";
 import { ApiError } from "@/lib/api";
@@ -249,6 +251,7 @@ export default function DocumentPage() {
                 ))}
               </section>
             ))}
+            {doc.file && isSheet(doc.file.name) && <SheetPreview file={doc.file} />}
             {doc.file && <Attachments files={[doc.file]} title="원본 파일" />}
           </article>
           <aside className="wd-stack">

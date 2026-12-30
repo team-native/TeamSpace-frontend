@@ -209,6 +209,10 @@ export function fileSize(bytes: number): string {
 
 // GET /uploads/{id} 는 토큰이 필요해서 <img src>나 링크 대신 받아서 쓴다
 export async function fetchUploadBlob(id: string): Promise<Blob> {
+  if ((process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEV_BYPASS === "1") || process.env.NEXT_PUBLIC_DEMO === "1") {
+    const { devBlob } = await import("./dev-mock");
+    return devBlob();
+  }
   const send = () => {
     const token = read(ACCESS_KEY);
     return fetch(`${BASE}/uploads/${encodeURIComponent(id)}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
