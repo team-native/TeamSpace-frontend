@@ -256,7 +256,7 @@ function BalanceCard({ data, href }: { data: InhouseData; href: string }) {
           </button>
         </div>
       </div>
-      <Spark flow={data.flow} />
+      <Spark flow={pastFlow(data.flow)} />
       <div className="hd-card-foot">
         <p className="fin-label">{mode === "available" ? "운영풀 잔액" : "운영풀 + 적립풀"}</p>
         <strong className="fin-balance">{won.format(shown)}원</strong>
@@ -330,6 +330,13 @@ function ApprovalCard({ dash }: { dash: Dashboard | null }) {
   );
 }
 
+// 승인된 다음 달 지출 때문에 다가올 달이 0원으로 끼면 평균이 낮아져요 — 홈 그래프는 이번 달까지만 그려요.
+function pastFlow(flow: InhouseData["flow"]): InhouseData["flow"] {
+  const now = new Date();
+  const current = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return flow.filter((f) => f.month.slice(0, 7) <= current);
+}
+
 // 이번 달 이야기: 문장으로 먼저 읽고, 그래프와 풀 금액으로 이어진다
 function FinanceStory({ data }: { data: InhouseData }) {
   const { monthlyRevenue, monthlyExpense } = data.summary;
@@ -352,7 +359,7 @@ function FinanceStory({ data }: { data: InhouseData }) {
     ? daily && "rows" in daily && daily.days === range
       ? daily.rows.map((d) => ({ key: d.day, label: `${Number(d.day.slice(5, 7))}.${Number(d.day.slice(8))}`, income: d.income }))
       : []
-    : data.flow.map((f) => ({ key: f.month, label: f.month, income: f.income, expense: f.expense }));
+    : pastFlow(data.flow).map((f) => ({ key: f.month, label: f.month, income: f.income, expense: f.expense }));
   const average = points.length ? points.reduce((sum, f) => sum + f.income, 0) / points.length : 0;
   const total = data.pools.reduce((sum, p) => sum + p.amount, 0);
   const first = `${data.period}에는 ${won.format(monthlyRevenue)}원이 들어오고 ${won.format(monthlyExpense)}원이 나갔어요.`;
