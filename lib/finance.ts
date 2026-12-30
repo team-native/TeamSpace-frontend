@@ -29,6 +29,13 @@ function toPool(p: Raw, i: number): Pool {
 }
 
 // 배당풀은 없앴다. 서버에 아직 남아 있으면 금액 · 비율을 운영풀에 더해 운영 · 적립 두 풀로 보여 준다
+// 운영풀 금액을 지출 뺀 잔액으로 바꾸면 서버가 준 비율(지출 전 금액 기준)이 안 맞는다. 바뀐 금액으로 비율을 다시 낸다
+function withShares<T extends { amount: number; ratio: number }>(pools: T[]): T[] {
+  const total = pools.reduce((n, p) => n + Math.max(p.amount, 0), 0);
+  if (total <= 0) return pools;
+  return pools.map((p) => ({ ...p, ratio: Math.round((Math.max(p.amount, 0) / total) * 100) }));
+}
+
 export function mergeDividend<T extends { id: string; amount: number; ratio: number }>(pools: T[]): T[] {
   const dividends = pools.filter((p) => p.id === "dividend");
   if (!dividends.length) return pools;
@@ -66,7 +73,7 @@ export function toSummary(d: Raw): FinanceSummary {
       reserveBalance: num(s.reserveBalance),
       surplus,
     },
-    pools: surplus === null ? pools : pools.map((p) => (p.id === "operation" ? { ...p, amount: surplus } : p)),
+    pools: surplus === null ? pools : withShares(pools.map((p) => (p.id === "operation" ? { ...p, amount: surplus } : p))),
     flow: (Array.isArray(d.flow) ? d.flow : []).map((f) => {
       const o = f as Raw;
       return { month: str(o.month), income: num(o.income), expense: num(o.expense) };
