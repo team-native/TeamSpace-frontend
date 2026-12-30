@@ -425,6 +425,14 @@ function read(path: string, query: Raw): unknown {
     case "/finance/receipts":
     case "/admin/finance/receipts":
       return page(RECEIPTS, { totals: { totalOrder: 8450000, paid: 3200000, pending: 4300000, overdue: 950000 } });
+    case "/finance/daily-income":
+      // 서버처럼 입금 완료 수금 + 은행 입금. 빈 날은 화면에서 0으로 채운다
+      return {
+        items: [
+          ...RECEIPTS.filter((r) => r.status === "입금 완료").map((r) => ({ date: r.date, amount: r.amount })),
+          { date: day(-1).slice(0, 10), amount: 1500000 },
+        ].filter((r) => String(r.date) >= String(query.from) && String(r.date) <= String(query.to)),
+      };
     case "/finance/bank-accounts":
       return { configured: true, connectionStatus: "connected", alias: "Native 운영 계좌", accountNumber: "******1234", lastSyncedAt: day(0, "09:20"), thisMonth: { inboundCount: 3, outboundCount: 2 }, consecutiveFailures: 0 };
     case "/finance/bank-imports":
