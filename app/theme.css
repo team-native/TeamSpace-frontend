@@ -1256,3 +1256,12 @@ html[data-theme="dark"] .np-pop{background:color-mix(in srgb,var(--t-card) 70%,t
 .hd-story .hd-flow>.hd-avg{margin:0 0 20px}
 /* 결재 첫 화면: 비용 · 인력 · 프로젝트 등록 카드 세 개를 한 줄로 */
 @media (min-width:1101px){html[data-theme] .pf-request-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+/* 재무 현황 토글: 앱처럼 흰 알약이 살짝 튕기며 미끄러지고, 문구와 금액이 함께 바뀐다 */
+.hd .fin-seg{padding:4px;border-radius:12px}
+.hd .fin-seg:before{top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;box-shadow:0 1px 2px #0000000f,0 6px 14px -4px #0000001f;transition:transform .5s cubic-bezier(.34,1.3,.5,1)}
+.hd .fin-seg button{padding:8px 16px;font-size:13px;border-radius:9px;transition:color .25s,transform .15s}
+.hd .fin-seg button:active{transform:scale(.96)}
+.fin-swap{display:inline-block;animation:fin-swap .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes fin-swap{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.hd .fin-seg:before{transition:none}.fin-swap{animation:none}}

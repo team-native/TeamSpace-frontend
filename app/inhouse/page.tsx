@@ -236,30 +236,44 @@ function useCountUp(target: number, ms = 1800) {
 
 function BalanceCard({ data, href }: { data: InhouseData; href: string }) {
   const [mode, setMode] = useState<BalanceMode>("available");
+  // 처음엔 천천히 올라가고, 토글로 바꿀 땐 빠르게 따라간다
+  const [toggled, setToggled] = useState(false);
+  const pick = (m: BalanceMode) => {
+    setToggled(true);
+    setMode(m);
+  };
 
   const operation = data.pools.find((p) => p.id === "operation")?.amount ?? data.summary.available;
   const reserve = data.pools.find((p) => p.id === "reserve")?.amount ?? data.summary.reserveBalance;
   const balance = mode === "available" ? operation : operation + reserve;
 
-  const shown = useCountUp(balance);
+  const shown = useCountUp(balance, toggled ? 700 : 1800);
 
   return (
     <article className="hd-card hd-balance">
       <div className="hd-card-head">
         <h2>재무 현황</h2>
         <div className={`fin-seg ${mode}`} aria-label="잔액 표시 기준">
-          <button className={mode === "available" ? "on" : ""} onClick={() => setMode("available")}>
+          <button className={mode === "available" ? "on" : ""} aria-pressed={mode === "available"} onClick={() => pick("available")}>
             사용 가능
           </button>
-          <button className={mode === "total" ? "on" : ""} onClick={() => setMode("total")}>
+          <button className={mode === "total" ? "on" : ""} aria-pressed={mode === "total"} onClick={() => pick("total")}>
             전체 보유금
           </button>
         </div>
       </div>
       <Spark flow={data.flow} />
       <div className="hd-card-foot">
-        <p className="fin-label">{mode === "available" ? "운영풀 잔액" : "운영풀 + 적립풀"}</p>
-        <strong className="fin-balance">{won.format(shown)}원</strong>
+        <p className="fin-label">
+          <span key={mode} className="fin-swap">
+            {mode === "available" ? "운영풀 잔액" : "운영풀 + 적립풀"}
+          </span>
+        </p>
+        <strong className="fin-balance">
+          <span key={mode} className="fin-swap">
+            {won.format(shown)}원
+          </span>
+        </strong>
         <Link className="hd-pill" href={href}>
           재무 자세히 보기 <i aria-hidden="true"><span>→</span></i>
         </Link>
